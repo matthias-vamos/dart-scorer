@@ -1,0 +1,923 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Dart scorer</title>
+<meta name="claude:search" content="A darts scoring app that watches the dartboard through a phone or webcam camera and scores each dart automatically, with a tap-to-score dartboard as backup. Play X01 (301/501/701), Cricket, Around the Clock, Shanghai, Count-Up and Bob's 27 for up to six players. Dark pub-style scoreboard with a drawn dartboard, checkout hints and spoken scores.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0e1410;--panel:#172019;--panel2:#1f2a22;--line:#2d3a30;--ink:#f3ecda;--mute:#a9b2a4;--red:#e23b3b;--hot:#ff5148;--grn:#2a9a55;--cream:#efe3c4}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.num{font-family:"Barlow Condensed",Barlow,system-ui,sans-serif;font-weight:700;line-height:1.05;margin:0}
+button,select,input{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--cream);outline-offset:2px}
+.btn{min-height:44px;padding:8px 16px;border-radius:10px;border:1px solid var(--line);background:var(--panel2);font-weight:600}
+.btn:hover{border-color:var(--mute)}
+.pri{background:var(--red);border-color:var(--red);color:#fff}
+.pri:hover{background:var(--hot);border-color:var(--hot)}
+select{min-height:44px;font-size:16px;border-radius:10px;border:1px solid var(--line);background:var(--panel2);padding:6px 10px}
+.tog{display:inline-flex;align-items:center;gap:8px;min-height:44px;cursor:pointer;color:var(--mute)}
+.tog input{width:20px;height:20px;accent-color:var(--red)}
+
+.top{display:flex;align-items:center;gap:14px;padding:10px max(16px,3vw);border-bottom:1px solid var(--line);flex-wrap:wrap}
+.logo{width:38px;height:38px;flex:none}
+.ttl{flex:1 1 150px;display:flex;flex-direction:column}
+.ttl h1{white-space:nowrap}
+.ttl h1{font-size:32px}
+#gameInfo{color:var(--mute);font-size:15px}
+
+.game{display:grid;grid-template-columns:minmax(0,1fr);gap:20px;padding:16px max(16px,3vw) 28px;max-width:1400px;margin:0 auto}
+@media(min-width:900px){.game{grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);align-items:start}.stage{position:sticky;top:12px}}
+
+.tabs{display:flex;gap:6px;margin-bottom:12px}
+.tabs button{flex:1;min-height:44px;border:1px solid var(--line);background:transparent;border-radius:10px;font-weight:600;color:var(--mute)}
+.tabs button.on{background:var(--panel2);color:var(--ink);border-color:var(--mute)}
+.camempty[hidden],[hidden]{display:none!important}
+.pane.off{height:0;overflow:hidden;visibility:hidden}
+#board{display:block;width:100%;max-width:min(100%,72vh);margin:0 auto;touch-action:manipulation;cursor:crosshair;user-select:none}
+#board path,#board circle.seg{stroke:#9a9a8c;stroke-width:.6}
+#board.focus .seg{opacity:.4}
+#board.focus .seg.hl{opacity:1;stroke:#fff;stroke-width:1.6}
+#board text{fill:var(--cream);font:700 22px "Barlow Condensed",sans-serif;text-anchor:middle;dominant-baseline:central;pointer-events:none}
+#board text.hl{fill:var(--hot)}
+.mk{fill:#fff;stroke:#111;stroke-width:2}
+.mk.last{fill:var(--hot)}
+.mkn{font-size:14px!important;fill:#111!important}
+
+.camview{position:relative;background:#000;border-radius:12px;overflow:hidden;border:1px solid var(--line);min-height:120px}
+.camview video{display:block;width:100%;height:auto}
+.camview canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
+.camempty{position:absolute;inset:0;display:grid;place-items:center;padding:20px;text-align:center;color:var(--mute)}
+.status{display:flex;align-items:center;gap:10px;margin:10px 0;font-weight:600;font-size:18px}
+.status i{width:12px;height:12px;border-radius:50%;background:#666;flex:none}
+.status.ready i{background:var(--grn)}.status.move i{background:#e8b13a}.status.hit i{background:var(--hot)}.status.warn i{background:#c77}
+.camctl{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.camctl label{display:flex;align-items:center;gap:8px;color:var(--mute)}
+.camctl input[type=range]{width:130px;accent-color:var(--red)}
+#calMsg{margin:10px 0 0;padding:10px 14px;border-radius:10px;background:var(--panel2);border-left:4px solid var(--red)}
+.howto{color:var(--mute);padding-left:20px;margin:14px 0 0}
+.howto li{margin:4px 0}
+
+.players{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.pl{background:var(--panel);border:2px solid var(--line);border-radius:14px;padding:12px 14px;position:relative}
+.pl.on{border-color:var(--red);background:var(--panel2)}
+.pl.out{opacity:.5}
+.pl.win{border-color:var(--cream)}
+.pn{font-weight:600;font-size:17px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pl.on .pn::before{content:"";display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--red);margin-right:8px}
+.ps{font-size:clamp(44px,8vw,76px);margin:4px 0}
+.pl:not(.on) .ps{font-size:clamp(36px,5vw,52px);color:var(--mute)}
+.px{color:var(--mute);font-size:15px}
+.px b{color:var(--ink);font-weight:600}
+
+.cr{width:100%;border-collapse:collapse;background:var(--panel);border-radius:14px;overflow:hidden;text-align:center}
+.cr th,.cr td{padding:6px 4px;border-bottom:1px solid var(--line)}
+.cr th{font-weight:600;font-size:16px}
+.cr th.on{background:var(--red);color:#fff}
+.cr td.n{font:700 24px "Barlow Condensed",sans-serif;color:var(--cream);width:60px;background:var(--panel2)}
+.cr td.n.dead{color:#566;text-decoration:line-through}
+.cr td.mk3{font:700 26px "Barlow Condensed",sans-serif}
+.cr tr.pts td{font:700 34px "Barlow Condensed",sans-serif;border:0}
+
+.turn{margin-top:16px;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px}
+.slots{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.slot{border:2px dashed var(--line);border-radius:12px;min-height:76px;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.slot.f{border-style:solid;border-color:var(--mute);background:var(--panel2)}
+.slot .num{font-size:34px}
+.slot small{color:var(--mute);font-size:14px}
+.tline{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:12px;align-items:baseline}
+#ttotal{font:700 28px "Barlow Condensed",sans-serif}
+#hint{color:var(--cream);font-weight:600}
+#hint em{font-style:normal;color:var(--mute);font-weight:400}
+.acts{display:grid;grid-template-columns:1fr 1fr 1.6fr;gap:10px;margin-top:14px}
+.acts .btn{min-height:56px;font-size:18px}
+.banner{margin-bottom:12px;padding:14px 16px;border-radius:14px;background:var(--red);color:#fff;font:700 28px "Barlow Condensed",sans-serif;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.banner.soft{background:var(--panel2);color:var(--ink);border:1px solid var(--line)}
+.banner .btn{font:600 16px Barlow,sans-serif;background:#fff;color:#111;border-color:#fff}
+.banner[hidden]{display:none}
+
+.sheet{position:fixed;inset:0;background:rgba(5,8,6,.8);display:grid;place-items:start center;overflow:auto;padding:24px 16px;z-index:10}
+.sheet[hidden]{display:none}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:22px;width:min(760px,100%)}
+.card h2{font-size:40px;margin-bottom:16px}
+.card h3{font-size:22px;margin:20px 0 10px;color:var(--mute)}
+.games{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
+.gm{text-align:left;padding:12px 14px;border-radius:12px;border:2px solid var(--line);background:var(--panel2);min-height:44px}
+.gm b{display:block;font:700 24px "Barlow Condensed",sans-serif}
+.gm span{color:var(--mute);font-size:15px}
+.gm.on{border-color:var(--red)}
+.opts{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center}
+.opts label{display:flex;align-items:center;gap:8px}
+.plist{display:grid;gap:8px}
+.prow{display:flex;gap:8px}
+.prow input{flex:1;min-height:44px;font-size:16px;border-radius:10px;border:1px solid var(--line);background:var(--bg);padding:6px 12px}
+.prow button{width:44px}
+.foot{display:flex;gap:10px;justify-content:flex-end;margin-top:22px;flex-wrap:wrap}
+@media(prefers-reduced-motion:no-preference){.slot.f{animation:pop .18s ease-out}@keyframes pop{from{transform:scale(.9)}to{transform:none}}}
+</style>
+</head>
+<body>
+<header class="top">
+  <svg class="logo" viewBox="-10 -10 20 20" aria-hidden="true"><circle r="9.6" fill="#1b1b1b"/><circle r="7.4" fill="#e23b3b"/><circle r="6.4" fill="#efe3c4"/><circle r="3.6" fill="#2a9a55"/><circle r="2.6" fill="#1b1b1b"/><circle r="1.1" fill="#e23b3b"/></svg>
+  <div class="ttl"><h1>Dart scorer</h1><span id="gameInfo"></span></div>
+  <label class="tog"><input type="checkbox" id="speakOn" checked> Call scores</label>
+  <button id="newBtn" class="btn">New game</button>
+</header>
+
+<main class="game">
+  <section class="stage">
+    <div class="tabs" role="tablist">
+      <button id="tabBoard" role="tab" class="on">Tap board</button>
+      <button id="tabCam" role="tab">Camera</button>
+    </div>
+    <div id="paneBoard" class="pane"><svg id="board" viewBox="-230 -230 460 460" role="img" aria-label="Dartboard: tap where your dart landed"></svg></div>
+    <div id="paneCam" class="pane off">
+      <div class="camview" id="camView">
+        <video id="vid" playsinline muted></video>
+        <canvas id="ov"></canvas>
+        <div id="camEmpty" class="camempty">Start the camera and point it at your board.</div>
+      </div>
+      <p id="camStatus" class="status"><i></i><span>Camera off</span></p>
+      <div class="camctl">
+        <button id="camStart" class="btn pri">Start camera</button>
+        <button id="calBtn" class="btn">Calibrate</button>
+        <select id="camDev" aria-label="Camera" hidden></select>
+        <label>Camera is <select id="camPos">
+          <option value="below">below the board</option>
+          <option value="front">straight in front</option>
+          <option value="left">to the left</option>
+          <option value="right">to the right</option>
+          <option value="above">above the board</option>
+        </select></label>
+        <label>Sensitivity <input type="range" id="sens" min="10" max="60" value="40"></label>
+        <label class="tog"><input type="checkbox" id="dbg"> Show detection</label>
+      </div>
+      <p id="calMsg" hidden></p>
+      <ol class="howto">
+        <li>Fix your phone or webcam 1–1.5 m from the board, below or beside it, so the whole board is in view and the camera doesn't move.</li>
+        <li>Tap <b>Calibrate</b>, then tap the outer edge of the double ring at the middle of 20, 6, 3 and 11. Drag the dots until the drawn rings sit on the wires.</li>
+        <li>Throw. Each dart is scored once the board is still; pull your darts after three and the next player comes up by itself.</li>
+        <li>Wrong score? Press Undo, then tap where the dart really is, here or on the board tab. Missed the board? Press Miss.</li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="side">
+    <div id="banner" class="banner" hidden></div>
+    <div id="players"></div>
+    <div class="turn">
+      <div class="slots" id="slots"></div>
+      <div class="tline"><span id="ttotal"></span><span id="hint"></span></div>
+    </div>
+    <div class="acts">
+      <button id="missBtn" class="btn">Miss</button>
+      <button id="undoBtn" class="btn">Undo</button>
+      <button id="nextBtn" class="btn pri">Next player</button>
+    </div>
+  </section>
+</main>
+
+<div id="setup" class="sheet" hidden>
+  <div class="card" role="dialog" aria-modal="true" aria-labelledby="setupTitle">
+    <h2 id="setupTitle">New game</h2>
+    <div class="games" id="gameList"></div>
+    <h3>Options</h3>
+    <div class="opts" id="optList"></div>
+    <h3>Players</h3>
+    <div class="plist" id="plist"></div>
+    <div class="foot">
+      <button id="addP" class="btn">Add player</button>
+      <button id="cancelSetup" class="btn">Cancel</button>
+      <button id="startGame" class="btn pri">Start game</button>
+    </div>
+  </div>
+</div>
+
+<canvas id="pc" hidden></canvas>
+
+<script>
+{
+const $ = id => document.getElementById(id);
+const store = {
+  get(k, d) { try { const v = localStorage.getItem('darts.' + k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
+  set(k, v) { try { localStorage.setItem('darts.' + k, JSON.stringify(v)); } catch (e) {} }
+};
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+/* ---------- Board geometry (mm, y points down, 20 at the top) ---------- */
+const ORDER = [20,1,18,4,13,6,10,15,2,17,3,19,7,16,8,11,14,9,12,5];
+const R = {bull:6.35, outer:15.9, tIn:99, tOut:107, dIn:162, dOut:170};
+function scoreAt(x, y) {
+  const r = Math.hypot(x, y);
+  if (r > R.dOut) return {seg:0, mult:0};
+  if (r <= R.bull) return {seg:25, mult:2};
+  if (r <= R.outer) return {seg:25, mult:1};
+  const a = ((Math.atan2(y, x) * 180 / Math.PI) + 99 + 720) % 360;
+  const seg = ORDER[Math.floor(a / 18) % 20];
+  const mult = r >= R.dIn ? 2 : (r >= R.tIn && r <= R.tOut) ? 3 : 1;
+  return {seg, mult};
+}
+const val = d => d.seg * d.mult;
+const label = d => !d.mult ? 'Miss' : d.seg === 25 ? (d.mult === 2 ? 'Bull' : '25') : ['', '', 'D', 'T'][d.mult] + d.seg;
+const spoken = d => !d.mult ? 'Miss' : d.seg === 25 ? (d.mult === 2 ? 'Bullseye' : 'Twenty five') : ['', '', 'Double ', 'Treble '][d.mult] + d.seg;
+
+/* ---------- Checkouts ---------- */
+const DBL = [20,16,18,12,10,8,19,17,15,14,13,11,9,7,6,5,4,3,2,1].map(n => ({seg:n, mult:2})).concat([{seg:25, mult:2}]);
+const SETUP = [20,19,18,17,16,15,14,13,12,11,10].map(n => ({seg:n, mult:3}))
+  .concat([{seg:25, mult:1}], [20,19,18,17,16,15,14,13,12,11,10,9,8,7,6,5,4,3,2,1].map(n => ({seg:n, mult:1})),
+          [9,8,7,6,5,4,3,2,1].map(n => ({seg:n, mult:3})), [{seg:25, mult:2}], DBL.slice(0, 20));
+function co(n, k) {
+  if (k === 1) { const d = DBL.find(d => val(d) === n); return d ? [d] : null; }
+  if (k === 2) {
+    for (const d of DBL) { const s = SETUP.find(s => val(s) === n - val(d)); if (s) return [s, d]; }
+    return null;
+  }
+  for (const s of SETUP) { const rem = n - val(s); if (rem < 2) continue; const r = co(rem, 2); if (r) return [s, ...r]; }
+  return null;
+}
+function checkout(n, darts) {
+  if (n > 170 || n < 2 || darts < 1) return null;
+  for (let k = 1; k <= darts; k++) { const r = co(n, k); if (r) return r; }
+  return null;
+}
+
+/* ---------- Games ---------- */
+const CR = [20,19,18,17,16,15,25];
+const GAMES = {
+  x01: {
+    name: 'X01', blurb: 'Count down from 501 to exactly zero, finishing on a double.',
+    opts: [{id:'start', label:'Start at', values:[301,501,701], def:501}, {id:'dout', label:'Double out', check:true, def:true}, {id:'din', label:'Double in', check:true, def:false}],
+    init(s, p) { p.score = +s.opts.start; p.opened = !s.opts.din; },
+    turnStart(s, p) { p.ts = p.score; p.to = p.opened; },
+    hit(s, p, d) {
+      if (!p.opened) { if (d.mult === 2) p.opened = true; else return; }
+      const left = p.score - val(d);
+      if (left < 0 || (s.opts.dout && (left === 1 || (left === 0 && d.mult !== 2)))) { p.score = p.ts; p.opened = p.to; return 'bust'; }
+      p.score = left;
+      if (left === 0) return 'win';
+    },
+    main: (s, p) => p.score,
+    sub(s, p) {
+      const avg = p.darts ? ((+s.opts.start - (p === cp() && !s.done ? p.ts : p.score)) / p.darts * 3).toFixed(1) : '–';
+      return `Avg <b>${avg}</b>` + (p.opened ? '' : ' · needs a double to start');
+    },
+    rank: p => -p.score,
+    info: s => `${s.opts.start}${s.opts.dout ? ', double out' : ''}${s.opts.din ? ', double in' : ''}`
+  },
+  cricket: {
+    name: 'Cricket', blurb: 'Close 15 to 20 and the bull with three marks each, and score on numbers others haven\'t closed.',
+    opts: [],
+    init(s, p) { p.marks = [0,0,0,0,0,0,0]; p.score = 0; },
+    hit(s, p, d) {
+      const i = CR.indexOf(d.seg);
+      if (i < 0 || !d.mult) return;
+      const add = Math.min(d.mult, 3 - p.marks[i]);
+      p.marks[i] += add;
+      const extra = d.mult - add;
+      if (extra > 0 && s.players.some(q => q !== p && q.marks[i] < 3)) p.score += extra * d.seg;
+      if (p.marks.every(m => m >= 3) && s.players.every(q => q === p || q.score <= p.score)) return 'win';
+    },
+    main: (s, p) => p.score,
+    sub: (s, p) => `<b>${p.marks.filter(m => m >= 3).length}</b> of 7 closed`,
+    targets: s => CR.filter((n, i) => s.players.some(q => q.marks[i] < 3)).map(seg => ({seg})),
+    rank: p => p.score,
+    info: () => '15 to 20 and bull'
+  },
+  atc: {
+    name: 'Around the Clock', blurb: 'Hit 1 through 20 in order, then the bull. First to finish wins.',
+    opts: [{id:'skip', label:'Doubles and trebles skip ahead', check:true, def:false}],
+    init(s, p) { p.idx = 0; },
+    hit(s, p, d) {
+      const t = p.idx < 20 ? p.idx + 1 : 25;
+      if (d.seg !== t || !d.mult) return;
+      if (t === 25) { p.idx = 21; return 'win'; }
+      p.idx = Math.min(20, p.idx + (s.opts.skip ? d.mult : 1));
+    },
+    main: (s, p) => p.idx >= 21 ? 'Done' : p.idx < 20 ? p.idx + 1 : 'Bull',
+    sub: (s, p) => `<b>${Math.min(p.idx, 21)}</b> of 21 hit`,
+    targets: (s, p) => [{seg: p.idx < 20 ? p.idx + 1 : 25}],
+    rank: p => p.idx,
+    info: s => s.opts.skip ? 'multiples skip ahead' : '1 to 20, then bull'
+  },
+  shanghai: {
+    name: 'Shanghai', blurb: 'Round 1 scores only on 1, round 2 on 2… Single, double and treble in one turn wins outright.',
+    opts: [{id:'rounds', label:'Rounds', values:[7,10,20], def:7}],
+    init(s, p) { p.score = 0; },
+    hit(s, p, d) {
+      if (d.seg !== s.round || !d.mult) return;
+      p.score += val(d);
+      const m = new Set(s.turn.filter(x => x.seg === s.round).map(x => x.mult));
+      if (m.has(1) && m.has(2) && m.has(3)) return 'win';
+    },
+    rounds: s => +s.opts.rounds,
+    main: (s, p) => p.score,
+    sub: s => `Target <b>${s.round}</b>`,
+    targets: s => [{seg: s.round}],
+    rank: p => p.score,
+    info: s => `${s.opts.rounds} rounds`
+  },
+  countup: {
+    name: 'Count-Up', blurb: 'Score as much as you can in a set number of rounds. Highest total wins.',
+    opts: [{id:'rounds', label:'Rounds', values:[8,10,15], def:8}],
+    init(s, p) { p.score = 0; },
+    hit(s, p, d) { p.score += val(d); },
+    rounds: s => +s.opts.rounds,
+    main: (s, p) => p.score,
+    sub: (s, p) => `Per turn <b>${p.darts ? (p.score / p.darts * 3).toFixed(1) : '–'}</b>`,
+    rank: p => p.score,
+    info: s => `${s.opts.rounds} rounds`
+  },
+  bobs27: {
+    name: "Bob's 27", blurb: 'Doubles practice. Start on 27, aim at D1 to D20 then bull. Each hit adds its value; a blank turn takes it off.',
+    opts: [],
+    init(s, p) { p.score = 27; },
+    turnStart(s, p) { p.hit = false; },
+    hit(s, p, d) { const t = bobT(s); if (d.seg === t && d.mult === 2) { p.score += t * 2; p.hit = true; } },
+    turnEnd(s, p) { if (!p.hit) { p.score -= bobT(s) * 2; if (p.score < 0) p.out = true; } },
+    rounds: () => 21,
+    main: (s, p) => p.score,
+    sub: (s, p) => p.out ? 'Out' : `Aim <b>${bobT(s) === 25 ? 'Bull' : 'D' + bobT(s)}</b>`,
+    targets: s => [{seg: bobT(s), mult: 2}],
+    rank: p => p.score,
+    info: () => 'D1 to D20, then bull'
+  }
+};
+const bobT = s => s.round <= 20 ? s.round : 25;
+
+/* ---------- Game controller ---------- */
+let S = null, hist = [];
+const G = () => GAMES[S.game];
+const cp = () => S.players[S.cur];
+
+function save() { store.set('game', S); }
+function newGame(game, opts, names) {
+  S = {game, opts, players: names.map(name => ({name, darts:0, last:[]})), cur:0, round:1, turn:[], done:false, over:false, winners:[], msg:''};
+  S.players.forEach(p => G().init(S, p));
+  hist = [];
+  G().turnStart?.(S, cp());
+  cam.needRef = true; cam.clearNext = false;
+  save(); render();
+}
+function snap() { hist.push(JSON.stringify(S)); if (hist.length > 300) hist.shift(); }
+function addDart(d, src) {
+  if (!S || S.over || S.done) return;
+  snap();
+  S.turn.push(d); S.msg = '';
+  const p = cp(), r = G().hit(S, p, d);
+  if (src === 'cam') speak(spoken(d));
+  if (r === 'win') {
+    p.darts += S.turn.length; p.last = S.turn.slice();
+    S.done = S.over = true; S.winners = [S.cur];
+    speak(`Game shot. ${p.name} wins`);
+  } else if (r === 'bust') { S.msg = 'Bust'; closeTurn(); }
+  else if (S.turn.length >= 3) closeTurn();
+  save(); render();
+}
+function closeTurn() {
+  const p = cp();
+  S.done = true;
+  G().turnEnd?.(S, p);
+  p.darts += 3; p.last = S.turn.slice();
+  if (S.msg === 'Bust') speak('Bust');
+  else if (['x01','countup','shanghai'].includes(S.game)) { const t = S.turn.reduce((a, d) => a + val(d), 0); speak(t ? String(t) : 'No score'); }
+}
+function nextTurn(src) {
+  if (!S || S.over) return;
+  snap();
+  const onBoard = S.turn.some(d => d.x != null && d.mult);
+  if (!S.done) closeTurn();
+  const n = S.players.length, lim = G().rounds?.(S);
+  if (S.players.every(p => p.out)) return endGame();
+  let i = S.cur, guard = 0;
+  do { i = (i + 1) % n; if (i === 0) S.round++; } while (S.players[i].out && ++guard < n * 2);
+  if (lim && S.round > lim) { S.round = lim; return endGame(); }
+  S.cur = i; S.turn = []; S.done = false; S.msg = '';
+  G().turnStart?.(S, cp());
+  if (src !== 'cam' && onBoard && cam.on) { cam.clearNext = true; }
+  save(); render();
+}
+function endGame() {
+  const best = Math.max(...S.players.map(G().rank));
+  S.winners = S.players.map((p, i) => G().rank(p) === best ? i : -1).filter(i => i >= 0);
+  S.over = S.done = true; S.turn = [];
+  speak(S.winners.length > 1 ? 'Draw' : `${S.players[S.winners[0]].name} wins`);
+  save(); render();
+}
+function undo() {
+  if (!hist.length) return;
+  S = JSON.parse(hist.pop());
+  save(); render();
+}
+
+/* ---------- Speech ---------- */
+function speak(t) {
+  if (!$('speakOn').checked) return;
+  try { const u = new SpeechSynthesisUtterance(t); u.rate = 1.05; speechSynthesis.speak(u); } catch (e) {}
+}
+
+/* ---------- Dartboard SVG ---------- */
+const board = $('board');
+function arcPath(r1, r2, a1, a2) {
+  const p = (r, a) => [(r * Math.cos(a * Math.PI / 180)).toFixed(2), (r * Math.sin(a * Math.PI / 180)).toFixed(2)];
+  const [x1, y1] = p(r2, a1), [x2, y2] = p(r2, a2), [x3, y3] = p(r1, a2), [x4, y4] = p(r1, a1);
+  return `M${x1} ${y1}A${r2} ${r2} 0 0 1 ${x2} ${y2}L${x3} ${y3}A${r1} ${r1} 0 0 0 ${x4} ${y4}Z`;
+}
+function drawBoard() {
+  const rings = [[R.outer, R.tIn, 1], [R.tIn, R.tOut, 3], [R.tOut, R.dIn, 1], [R.dIn, R.dOut, 2]];
+  let h = '<circle r="226" fill="#141414"/><circle r="224" fill="none" stroke="#333" stroke-width="3"/>';
+  ORDER.forEach((n, i) => {
+    const c = -90 + 18 * i, a1 = c - 9, a2 = c + 9, even = i % 2 === 0;
+    rings.forEach(([r1, r2, m]) => {
+      const fill = m === 1 ? (even ? '#1b1b1b' : '#efe3c4') : (even ? '#d8322f' : '#1f8a45');
+      h += `<path class="seg" data-s="${n}" data-m="${m}" d="${arcPath(r1, r2, a1, a2)}" fill="${fill}"/>`;
+    });
+    const tx = 196 * Math.cos(c * Math.PI / 180), ty = 196 * Math.sin(c * Math.PI / 180);
+    h += `<text data-n="${n}" x="${tx.toFixed(1)}" y="${ty.toFixed(1)}">${n}</text>`;
+  });
+  h += `<circle class="seg" data-s="25" data-m="1" r="${R.outer}" fill="#1f8a45"/><circle class="seg" data-s="25" data-m="2" r="${R.bull}" fill="#d8322f"/><g id="marks"></g>`;
+  board.innerHTML = h;
+}
+function boardPoint(e) {
+  const pt = board.createSVGPoint(); pt.x = e.clientX; pt.y = e.clientY;
+  const q = pt.matrixTransform(board.getScreenCTM().inverse());
+  return [q.x, q.y];
+}
+board.addEventListener('pointerdown', e => {
+  const [x, y] = boardPoint(e);
+  if (Math.hypot(x, y) > 226) return;
+  addDart({...scoreAt(x, y), x: +x.toFixed(1), y: +y.toFixed(1)}, 'tap');
+});
+
+/* ---------- Rendering ---------- */
+const MK = ['', '/', '✕', '⊗'];
+function render() {
+  if (!S) return;
+  const g = G(), p = cp();
+  $('gameInfo').textContent = `${g.name} · ${g.info(S)}` + (g.rounds ? ` · round ${S.round} of ${g.rounds(S)}` : '');
+
+  // banner
+  const b = $('banner');
+  if (S.over) {
+    const names = S.winners.map(i => S.players[i].name).join(' & ');
+    b.className = 'banner'; b.hidden = false;
+    b.innerHTML = `<span>${esc(names)} ${S.winners.length > 1 ? 'draw' : 'wins'}!</span><span><button class="btn" id="again">Play again</button></span>`;
+    $('again').onclick = () => newGame(S.game, S.opts, S.players.map(q => q.name));
+  } else if (S.msg === 'Bust') { b.className = 'banner'; b.hidden = false; b.innerHTML = '<span>Bust</span>'; }
+  else if (S.done) { b.className = 'banner soft'; b.hidden = false; b.innerHTML = `<span>Pull your darts · ${esc(S.players[nextIdx()].name)} is up next</span>`; }
+  else b.hidden = true;
+
+  // scoreboard
+  if (S.game === 'cricket') {
+    const head = S.players.map((q, i) => `<th class="${i === S.cur && !S.over ? 'on' : ''}">${esc(q.name)}</th>`).join('');
+    const rows = CR.map((n, k) => {
+      const dead = S.players.every(q => q.marks[k] >= 3);
+      return `<tr><td class="n ${dead ? 'dead' : ''}">${n === 25 ? 'Bull' : n}</td>${S.players.map(q => `<td class="mk3">${MK[q.marks[k]]}</td>`).join('')}</tr>`;
+    }).join('');
+    $('players').innerHTML = `<table class="cr"><thead><tr><th></th>${head}</tr></thead><tbody>${rows}<tr class="pts"><td></td>${S.players.map(q => `<td>${q.score}</td>`).join('')}</tr></tbody></table>`;
+  } else {
+    $('players').innerHTML = S.players.map((q, i) => {
+      const cls = ['pl', i === S.cur && !S.over ? 'on' : '', q.out ? 'out' : '', S.over && S.winners.includes(i) ? 'win' : ''].join(' ');
+      const last = q.last.length ? ` · last <b>${q.last.map(label).join(' ')}</b>` : '';
+      return `<div class="${cls}"><div class="pn">${esc(q.name)}</div><div class="ps num">${esc(g.main(S, q))}</div><div class="px">${g.sub(S, q)}${last}</div></div>`;
+    }).join('');
+  }
+
+  // turn
+  $('slots').innerHTML = [0, 1, 2].map(i => {
+    const d = S.turn[i];
+    return d ? `<div class="slot f"><span class="num">${label(d)}</span><small>${val(d)}</small></div>` : `<div class="slot"><small>Dart ${i + 1}</small></div>`;
+  }).join('');
+  const tot = S.turn.reduce((a, d) => a + val(d), 0);
+  $('ttotal').textContent = S.over ? '' : `${esc(p.name)} · ${tot}`;
+  let hint = '';
+  if (S.game === 'x01' && !S.over && S.opts.dout && p.opened) {
+    const left = 3 - S.turn.length, co = S.done ? null : checkout(p.score, left);
+    if (co) hint = `Checkout ${co.map(label).join(' ')}`;
+    else if (p.score <= 170 && !S.done) hint = `<em>No ${left}-dart finish on ${p.score}</em>`;
+  }
+  $('hint').innerHTML = hint;
+  $('nextBtn').textContent = S.over ? 'New game' : S.done ? 'Next player' : 'End turn';
+  $('undoBtn').disabled = !hist.length;
+
+  // board highlights and markers
+  const t = !S.over && g.targets ? g.targets(S, p) : null;
+  board.classList.toggle('focus', !!t);
+  board.querySelectorAll('.seg').forEach(el => {
+    const s = +el.dataset.s, m = +el.dataset.m;
+    el.classList.toggle('hl', !!t && t.some(x => x.seg === s && (!x.mult || x.mult === m)));
+  });
+  board.querySelectorAll('text').forEach(el => el.classList.toggle('hl', !!t && t.some(x => x.seg === +el.dataset.n)));
+  const shown = S.turn.length ? S.turn : (S.done ? p.last : []);
+  $('marks').innerHTML = shown.map((d, i) => d.x == null ? '' :
+    `<circle class="mk ${i === shown.length - 1 ? 'last' : ''}" cx="${d.x}" cy="${d.y}" r="9"/><text class="mkn" x="${d.x}" y="${d.y}">${i + 1}</text>`).join('');
+}
+function nextIdx() {
+  let i = S.cur;
+  for (let k = 0; k < S.players.length; k++) { i = (i + 1) % S.players.length; if (!S.players[i].out) return i; }
+  return S.cur;
+}
+
+/* ---------- Setup sheet ---------- */
+let setupGame = store.get('lastGame', 'x01'), setupNames = store.get('names', ['Player 1', 'Player 2']);
+let setupOpts = store.get('lastOpts', {});
+function openSetup() {
+  $('gameList').innerHTML = Object.entries(GAMES).map(([k, g]) =>
+    `<button class="gm ${k === setupGame ? 'on' : ''}" data-g="${k}" aria-pressed="${k === setupGame}"><b>${g.name}</b><span>${esc(g.blurb)}</span></button>`).join('');
+  const g = GAMES[setupGame];
+  $('optList').innerHTML = g.opts.length ? g.opts.map(o => {
+    const v = setupOpts[setupGame]?.[o.id] ?? o.def;
+    return o.check
+      ? `<label class="tog"><input type="checkbox" id="opt-${o.id}" ${v ? 'checked' : ''}> ${o.label}</label>`
+      : `<label>${o.label} <select id="opt-${o.id}">${o.values.map(x => `<option ${x == v ? 'selected' : ''}>${x}</option>`).join('')}</select></label>`;
+  }).join('') : '<span style="color:var(--mute)">No options for this game.</span>';
+  drawPlayers();
+  $('cancelSetup').hidden = !S;
+  $('setup').hidden = false;
+}
+function drawPlayers() {
+  $('plist').innerHTML = setupNames.map((n, i) =>
+    `<div class="prow"><input id="pname-${i}" value="${esc(n)}" aria-label="Player ${i + 1} name" maxlength="20"><button class="btn" data-del="${i}" aria-label="Remove player ${i + 1}" ${setupNames.length < 2 ? 'disabled' : ''}>✕</button></div>`).join('');
+  $('addP').disabled = setupNames.length >= 6;
+}
+function readNames() { setupNames = setupNames.map((n, i) => $('pname-' + i)?.value ?? n); }
+$('gameList').addEventListener('click', e => {
+  const b = e.target.closest('[data-g]'); if (!b) return;
+  readNames(); setupGame = b.dataset.g; openSetup();
+});
+$('plist').addEventListener('click', e => {
+  const b = e.target.closest('[data-del]'); if (!b) return;
+  readNames(); setupNames.splice(+b.dataset.del, 1); drawPlayers();
+});
+$('addP').onclick = () => { readNames(); setupNames.push('Player ' + (setupNames.length + 1)); drawPlayers(); $('pname-' + (setupNames.length - 1)).select(); };
+$('cancelSetup').onclick = () => { $('setup').hidden = true; };
+$('startGame').onclick = () => {
+  readNames();
+  const names = setupNames.map((n, i) => n.trim() || 'Player ' + (i + 1));
+  const opts = {};
+  GAMES[setupGame].opts.forEach(o => { const el = $('opt-' + o.id); opts[o.id] = o.check ? el.checked : +el.value; });
+  setupOpts[setupGame] = opts;
+  store.set('names', names); store.set('lastGame', setupGame); store.set('lastOpts', setupOpts);
+  $('setup').hidden = true;
+  newGame(setupGame, opts, names);
+};
+$('newBtn').onclick = openSetup;
+$('missBtn').onclick = () => addDart({seg:0, mult:0}, 'tap');
+$('undoBtn').onclick = undo;
+$('nextBtn').onclick = () => S?.over ? openSetup() : nextTurn('btn');
+document.addEventListener('keydown', e => {
+  if (!$('setup').hidden || e.target.matches('input,select')) return;
+  if ((e.ctrlKey || e.metaKey) && e.key === 'z') { e.preventDefault(); undo(); }
+  else if (e.key === 'Enter' && document.activeElement === document.body) nextTurn('btn');
+});
+$('speakOn').checked = store.get('speak', true);
+$('speakOn').onchange = e => store.set('speak', e.target.checked);
+
+/* ---------- Tabs ---------- */
+function tab(which) {
+  $('tabBoard').classList.toggle('on', which === 'board');
+  $('tabCam').classList.toggle('on', which === 'cam');
+  $('paneBoard').classList.toggle('off', which !== 'board');
+  $('paneCam').classList.toggle('off', which !== 'cam');
+  store.set('tab', which);
+  if (which === 'cam') sizeOverlay();
+}
+$('tabBoard').onclick = () => tab('board');
+$('tabCam').onclick = () => tab('cam');
+
+/* ---------- Homography ---------- */
+function solveH(src, dst) {
+  const A = [], b = [];
+  src.forEach(([x, y], i) => {
+    const [u, v] = dst[i];
+    A.push([x, y, 1, 0, 0, 0, -u * x, -u * y]); b.push(u);
+    A.push([0, 0, 0, x, y, 1, -v * x, -v * y]); b.push(v);
+  });
+  const n = 8;
+  for (let c = 0; c < n; c++) {
+    let piv = c;
+    for (let r = c + 1; r < n; r++) if (Math.abs(A[r][c]) > Math.abs(A[piv][c])) piv = r;
+    [A[c], A[piv]] = [A[piv], A[c]]; [b[c], b[piv]] = [b[piv], b[c]];
+    if (Math.abs(A[c][c]) < 1e-12) return null;
+    for (let r = 0; r < n; r++) if (r !== c) {
+      const f = A[r][c] / A[c][c];
+      for (let k = c; k < n; k++) A[r][k] -= f * A[c][k];
+      b[r] -= f * b[c];
+    }
+  }
+  return b.map((v, i) => v / A[i][i]).concat(1);
+}
+function inv3(m) {
+  const [a, b, c, d, e, f, g, h, i] = m;
+  const A = e * i - f * h, B = -(d * i - f * g), C = d * h - e * g, det = a * A + b * B + c * C;
+  if (Math.abs(det) < 1e-15) return null;
+  return [A, -(b * i - c * h), b * f - c * e, B, a * i - c * g, -(a * f - c * d), C, -(a * h - b * g), a * e - b * d].map(v => v / det);
+}
+const apply = (H, x, y) => { const w = H[6] * x + H[7] * y + H[8]; return [(H[0] * x + H[1] * y + H[2]) / w, (H[3] * x + H[4] * y + H[5]) / w]; };
+const CAL_BOARD = [[0, -170], [170, 0], [0, 170], [-170, 0]];
+const CAL_NAMES = ['20 (top)', '6 (right)', '3 (bottom)', '11 (left)'];
+const FOOT = {front:[0, 0], below:[0, 3000], above:[0, -3000], left:[-3000, 0], right:[3000, 0]};
+
+/* ---------- Camera auto scoring ---------- */
+const vid = $('vid'), ov = $('ov'), pc = $('pc'), pctx = pc.getContext('2d', {willReadFrequently: true});
+const cam = {on:false, stream:null, pts: store.get('calib', null), H:null, Hi:null, W:480, Hh:360, idx:null, ppm:0,
+  ref:null, prev:null, still:0, moving:false, needRef:true, clearNext:false, calib:false, drag:-1, debug:null, timer:0};
+const thr = () => 70 - +$('sens').value;
+$('sens').value = store.get('sens', 40);
+$('sens').oninput = e => store.set('sens', +e.target.value);
+$('camPos').value = store.get('campos', 'below');
+$('camPos').onchange = e => store.set('campos', e.target.value);
+$('dbg').onchange = drawOverlay;
+
+function setStatus(text, kind) { const el = $('camStatus'); el.className = 'status ' + (kind || ''); el.lastElementChild.textContent = text; }
+function computeH() {
+  cam.H = cam.Hi = null;
+  if (!cam.pts || cam.pts.length < 4) return;
+  cam.H = solveH(CAL_BOARD, cam.pts);
+  cam.Hi = cam.H && inv3(cam.H);
+  if (!cam.Hi) cam.H = null;
+}
+function buildMask() {
+  cam.idx = null;
+  if (!cam.Hi) return;
+  const {W, Hh, Hi} = cam, out = [];
+  for (let y = 0; y < Hh; y++) for (let x = 0; x < W; x++) {
+    const [bx, by] = apply(Hi, (x + .5) / W, (y + .5) / Hh);
+    if (Math.hypot(bx, by) < 215) out.push(y * W + x);
+  }
+  cam.idx = Int32Array.from(out);
+  cam.ppm = out.length / (Math.PI * 215 * 215); // pixels per square mm
+}
+function readyText() {
+  if (!S || S.over) return ['Ready', 'ready'];
+  if (cam.clearNext) return ['Pull your darts, then throw', 'move'];
+  if (S.done) return ['Pull your darts for the next player', 'move'];
+  return [`Ready · ${cp().name}, dart ${S.turn.length + 1}`, 'ready'];
+}
+async function startCam() {
+  if (cam.on) return stopCam();
+  try {
+    if (!navigator.mediaDevices?.getUserMedia) throw new Error('nomedia');
+    const dev = $('camDev').value;
+    cam.stream = await navigator.mediaDevices.getUserMedia({audio:false, video: dev ? {deviceId:{exact:dev}, width:{ideal:1280}, height:{ideal:720}} : {facingMode:{ideal:'environment'}, width:{ideal:1280}, height:{ideal:720}}});
+    vid.srcObject = cam.stream;
+    await vid.play();
+    if (!vid.videoWidth) await new Promise(r => vid.onloadedmetadata = r);
+    cam.Hh = Math.round(cam.W * vid.videoHeight / vid.videoWidth);
+    pc.width = cam.W; pc.height = cam.Hh;
+    computeH(); buildMask();
+    cam.on = true; cam.needRef = true; cam.prev = null; cam.ref = null;
+    $('camEmpty').hidden = true;
+    $('camStart').textContent = 'Stop camera'; $('camStart').classList.remove('pri');
+    sizeOverlay();
+    listCams();
+    try { cam.lock = await navigator.wakeLock?.request('screen'); } catch (e) {}
+    cam.timer = setInterval(tick, 80);
+    if (!cam.H) { setStatus('Tap Calibrate to line up the board', 'warn'); }
+    else setStatus('Hold still, reading the board…', 'move');
+  } catch (e) {
+    const blocked = e.name === 'NotAllowedError' || e.name === 'SecurityError' || e.message === 'nomedia';
+    setStatus(blocked ? 'Camera not allowed here. Open the app file (or its https:// link) in Chrome or Safari and allow camera access. Tap scoring still works.' : 'Camera error: ' + e.name, 'warn');
+  }
+}
+function stopCam() {
+  clearInterval(cam.timer);
+  cam.stream?.getTracks().forEach(t => t.stop());
+  cam.on = false; cam.stream = null; vid.srcObject = null;
+  try { cam.lock?.release(); } catch (e) {}
+  $('camEmpty').hidden = false;
+  $('camStart').textContent = 'Start camera'; $('camStart').classList.add('pri');
+  setStatus('Camera off');
+  drawOverlay();
+}
+async function listCams() {
+  try {
+    const list = (await navigator.mediaDevices.enumerateDevices()).filter(d => d.kind === 'videoinput');
+    const cur = cam.stream?.getVideoTracks()[0]?.getSettings().deviceId;
+    $('camDev').innerHTML = list.map((d, i) => `<option value="${esc(d.deviceId)}" ${d.deviceId === cur ? 'selected' : ''}>${esc(d.label || 'Camera ' + (i + 1))}</option>`).join('');
+    $('camDev').hidden = list.length < 2;
+  } catch (e) {}
+}
+$('camDev').onchange = async () => { stopCam(); await startCam(); };
+$('camStart').onclick = startCam;
+
+function grab() {
+  pctx.drawImage(vid, 0, 0, cam.W, cam.Hh);
+  const d = pctx.getImageData(0, 0, cam.W, cam.Hh).data, g = new Uint8Array(cam.W * cam.Hh);
+  for (let i = 0, j = 0; i < g.length; i++, j += 4) g[i] = (d[j] * 77 + d[j + 1] * 150 + d[j + 2] * 29) >> 8;
+  return g;
+}
+function tick() {
+  if (!cam.on || vid.readyState < 2) return;
+  const g = grab(), p = cam.prev;
+  cam.prev = g;
+  drawOverlay();
+  if (!cam.H || !cam.idx || cam.calib) return;
+  const T = thr();
+  let motion = 0;
+  if (p) for (const i of cam.idx) if (Math.abs(g[i] - p[i]) > T) motion++;
+  if (!p || motion > Math.max(6, cam.idx.length * 0.0006)) {
+    cam.still = 0; cam.moving = true;
+    if (p) setStatus('Movement…', 'move');
+    return;
+  }
+  cam.still++;
+  if (cam.still < 5) return;
+  if (cam.needRef) { cam.ref = g; cam.needRef = false; cam.moving = false; setStatus(...readyText()); return; }
+  if (!cam.moving) { if (cam.still % 60 === 0) cam.ref = g; return; }
+  cam.moving = false;
+  analyze(g);
+}
+function analyze(g) {
+  const {W, Hh, idx, ref} = cam, n = W * Hh, T = thr();
+  const ch = new Uint8Array(n);
+  for (const i of idx) if (Math.abs(g[i] - ref[i]) > T) ch[i] = 1;
+  const cl = new Uint8Array(n);
+  let cnt = 0;
+  for (const i of idx) {
+    if (!ch[i]) continue;
+    const x = i % W;
+    if (x < 1 || x >= W - 1 || i < W || i >= n - W) continue;
+    if (ch[i - 1] + ch[i + 1] + ch[i - W] + ch[i + W] + ch[i - W - 1] + ch[i - W + 1] + ch[i + W - 1] + ch[i + W + 1] >= 3) { cl[i] = 1; cnt++; }
+  }
+  const minA = Math.max(8, 70 * cam.ppm), maxA = 6500 * cam.ppm;
+  if (cam.clearNext) {
+    if (cnt >= minA) { cam.clearNext = false; cam.ref = g; }
+    setStatus(...readyText()); return;
+  }
+  if (!S || S.over) { cam.ref = g; setStatus(...readyText()); return; }
+  if (S.done) {
+    cam.ref = g;
+    if (cnt >= minA) { nextTurn('cam'); setStatus(...readyText()); }
+    return;
+  }
+  if (cnt < minA) { setStatus(...readyText()); return; }
+  if (cnt > maxA) { cam.ref = g; setStatus('Big change on the board, so it was skipped. Tap the dart if one landed.', 'warn'); return; }
+
+  // largest blob, joining pieces less than 3 px apart (thin parts of a dart can break up)
+  const seen = new Uint8Array(n), q = new Int32Array(cnt + 1);
+  let best = null;
+  for (const s of idx) {
+    if (!cl[s] || seen[s]) continue;
+    let h = 0, t = 0; q[t++] = s; seen[s] = 1;
+    while (h < t) {
+      const i = q[h++], x = i % W;
+      for (let dy = -3; dy <= 3; dy++) for (let dx = -3; dx <= 3; dx++) {
+        if (x + dx < 0 || x + dx >= W) continue;
+        const j = i + dy * W + dx;
+        if (j >= 0 && j < n && cl[j] && !seen[j]) { seen[j] = 1; q[t++] = j; }
+      }
+    }
+    if (!best || t > best.length) best = q.slice(0, t);
+  }
+  if (!best || best.length < minA * 0.6) { setStatus(...readyText()); return; }
+
+  // principal axis of the blob; the tip is the end nearest the camera's foot point
+  let mx = 0, my = 0;
+  for (const i of best) { mx += i % W; my += (i / W) | 0; }
+  mx /= best.length; my /= best.length;
+  let sxx = 0, syy = 0, sxy = 0;
+  for (const i of best) { const dx = i % W - mx, dy = ((i / W) | 0) - my; sxx += dx * dx; syy += dy * dy; sxy += dx * dy; }
+  const ang = 0.5 * Math.atan2(2 * sxy, sxx - syy), vx = Math.cos(ang), vy = Math.sin(ang);
+  let tmin = Infinity, tmax = -Infinity;
+  const ts = new Float32Array(best.length);
+  best.forEach((i, k) => { const t = (i % W - mx) * vx + (((i / W) | 0) - my) * vy; ts[k] = t; if (t < tmin) tmin = t; if (t > tmax) tmax = t; });
+  const endAt = side => {
+    let sx = 0, sy = 0, c = 0;
+    best.forEach((i, k) => { if (side ? ts[k] >= tmax - 1.5 : ts[k] <= tmin + 1.5) { sx += i % W; sy += (i / W) | 0; c++; } });
+    return [(sx / c + .5) / W, (sy / c + .5) / Hh];
+  };
+  const ends = [endAt(0), endAt(1)].map(e => ({img: e, b: apply(cam.Hi, e[0], e[1])}));
+  const F = FOOT[$('camPos').value] || FOOT.front;
+  const dist = e => Math.hypot(e.b[0] - F[0], e.b[1] - F[1]);
+  const tip = dist(ends[0]) <= dist(ends[1]) ? ends[0] : ends[1];
+  const [bx, by] = tip.b;
+  cam.debug = {pix: best, tip: tip.img};
+  cam.ref = g;
+  const d = {...scoreAt(bx, by), x: +bx.toFixed(1), y: +by.toFixed(1), cam: true};
+  addDart(d, 'cam');
+  setStatus(`${label(d)} · ${val(d)}`, 'hit');
+  setTimeout(() => { if (cam.on && !cam.moving) setStatus(...readyText()); }, 1500);
+}
+
+/* ---------- Overlay (camera view) ---------- */
+function sizeOverlay() {
+  const r = ov.getBoundingClientRect(), dpr = devicePixelRatio || 1;
+  if (r.width) { ov.width = Math.round(r.width * dpr); ov.height = Math.round(r.height * dpr); }
+  drawOverlay();
+}
+new ResizeObserver(sizeOverlay).observe($('camView'));
+function drawOverlay() {
+  const c = ov.getContext('2d'), w = ov.width, h = ov.height;
+  c.clearRect(0, 0, w, h);
+  if (!w) return;
+  const dpr = devicePixelRatio || 1;
+  const toPx = ([x, y]) => [x * w, y * h];
+  if (cam.H) {
+    const P = (x, y) => toPx(apply(cam.H, x, y));
+    c.lineWidth = 1.5 * dpr; c.strokeStyle = 'rgba(255,240,200,.75)';
+    for (const r of [R.bull, R.outer, R.tIn, R.tOut, R.dIn, R.dOut]) {
+      c.beginPath();
+      for (let k = 0; k <= 72; k++) { const a = k / 72 * Math.PI * 2, [px, py] = P(r * Math.cos(a), r * Math.sin(a)); k ? c.lineTo(px, py) : c.moveTo(px, py); }
+      c.stroke();
+    }
+    c.beginPath();
+    for (let i = 0; i < 20; i++) {
+      const a = (-90 + 9 + 18 * i) * Math.PI / 180;
+      const [x1, y1] = P(R.outer * Math.cos(a), R.outer * Math.sin(a)), [x2, y2] = P(R.dOut * Math.cos(a), R.dOut * Math.sin(a));
+      c.moveTo(x1, y1); c.lineTo(x2, y2);
+    }
+    c.stroke();
+    if (S) {
+      const shown = S.turn.length ? S.turn : (S.done ? cp().last : []);
+      shown.forEach((d, i) => {
+        if (d.x == null) return;
+        const [px, py] = P(d.x, d.y);
+        c.fillStyle = i === shown.length - 1 ? '#ff5148' : '#fff';
+        c.beginPath(); c.arc(px, py, 7 * dpr, 0, 7); c.fill();
+        c.fillStyle = '#111'; c.font = `700 ${11 * dpr}px Barlow, sans-serif`; c.textAlign = 'center'; c.textBaseline = 'middle';
+        c.fillText(i + 1, px, py);
+      });
+    }
+  }
+  if ($('dbg').checked && cam.debug && !cam.calib) {
+    c.fillStyle = 'rgba(255,60,60,.7)';
+    const sx = w / cam.W, sy = h / cam.Hh;
+    for (const i of cam.debug.pix) c.fillRect((i % cam.W) * sx, ((i / cam.W) | 0) * sy, sx + .5, sy + .5);
+    const [tx, ty] = toPx(cam.debug.tip);
+    c.strokeStyle = '#3cf'; c.lineWidth = 3 * dpr; c.beginPath(); c.arc(tx, ty, 10 * dpr, 0, 7); c.stroke();
+  }
+  if (cam.calib && cam.pts) {
+    cam.pts.forEach((pt, i) => {
+      const [px, py] = toPx(pt);
+      c.fillStyle = '#ff5148'; c.strokeStyle = '#fff'; c.lineWidth = 2 * dpr;
+      c.beginPath(); c.arc(px, py, 9 * dpr, 0, 7); c.fill(); c.stroke();
+      c.fillStyle = '#fff'; c.font = `700 ${14 * dpr}px Barlow, sans-serif`; c.textAlign = 'left'; c.textBaseline = 'middle';
+      c.fillText([20, 6, 3, 11][i], px + 13 * dpr, py);
+    });
+  }
+}
+function calText() {
+  const n = cam.pts?.length || 0;
+  $('calMsg').hidden = !cam.calib;
+  $('calMsg').textContent = n < 4
+    ? `Tap the outer edge of the double ring at the middle of ${CAL_NAMES[n]}.`
+    : 'Drag the dots until the drawn rings sit on the board wires, then tap Done.';
+  $('calBtn').textContent = cam.calib ? 'Done' : 'Calibrate';
+  $('calBtn').classList.toggle('pri', cam.calib);
+}
+$('calBtn').onclick = () => {
+  if (!cam.calib) {
+    if (!cam.on) { setStatus('Start the camera first', 'warn'); return; }
+    cam.calib = true; cam.pts = [];
+    computeH(); setStatus('Calibrating', 'move');
+  } else {
+    cam.calib = false;
+    if (cam.pts?.length === 4) { store.set('calib', cam.pts); computeH(); buildMask(); cam.needRef = true; setStatus('Hold still, reading the board…', 'move'); }
+    else { cam.pts = store.get('calib', null); computeH(); buildMask(); }
+  }
+  calText(); drawOverlay();
+};
+const ovPoint = e => { const r = ov.getBoundingClientRect(); return [(e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height]; };
+ov.addEventListener('pointerdown', e => {
+  const [nx, ny] = ovPoint(e);
+  if (cam.calib) {
+    const r = ov.getBoundingClientRect();
+    cam.drag = cam.pts.findIndex(p => Math.hypot((p[0] - nx) * r.width, (p[1] - ny) * r.height) < 28);
+    if (cam.drag < 0 && cam.pts.length < 4) { cam.pts.push([nx, ny]); cam.drag = cam.pts.length - 1; }
+    if (cam.drag >= 0) ov.setPointerCapture(e.pointerId);
+    computeH(); calText(); drawOverlay();
+  } else if (cam.Hi) {
+    const [bx, by] = apply(cam.Hi, nx, ny);
+    addDart({...scoreAt(bx, by), x: +bx.toFixed(1), y: +by.toFixed(1)}, 'tap');
+    drawOverlay();
+  }
+});
+ov.addEventListener('pointermove', e => {
+  if (!cam.calib || cam.drag < 0) return;
+  cam.pts[cam.drag] = ovPoint(e); computeH(); drawOverlay();
+});
+ov.addEventListener('pointerup', () => { cam.drag = -1; });
+
+/* ---------- Boot ---------- */
+drawBoard();
+computeH();
+const hot = window.claude?.hot;
+hot?.snapshot?.(() => ({S}));
+function start(data) {
+  S = data?.S || store.get('game', null);
+  if (S && !GAMES[S.game]) S = null;
+  tab(store.get('tab', 'board'));
+  if (S) render(); else openSetup();
+}
+hot?.ready ? hot.ready(start) : start(hot?.data ?? {});
+window.__darts = {scoreAt, checkout, cam, get S() { return S; }, addDart, nextTurn, newGame};
+}
+</script>
+</body>
+</html>
