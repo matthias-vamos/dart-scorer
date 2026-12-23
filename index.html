@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Dart scorer</title>
-<meta name="claude:search" content="A darts scoring app that watches the dartboard through a phone or webcam camera and scores each dart automatically, with a tap-to-score dartboard as backup. Play X01 (301/501/701), Cricket, Around the Clock, Shanghai, Count-Up and Bob's 27 for up to six players. Dark pub-style scoreboard with a drawn dartboard, checkout hints, excited caller-style score calls and confetti, fireworks and crowd-roar celebrations for scores of 100, 140 and 180.">
+<meta name="claude:search" content="A darts scoring app that watches the dartboard through a phone or webcam camera and scores each dart automatically, with a tap-to-score dartboard as backup. Play X01 (301/501/701), Cricket, Around the Clock, Shanghai, Count-Up and Bob's 27 for up to six players. Dark pub-style scoreboard with a drawn dartboard, checkout hints, an excited arena-caller voice and crowd cheers with full-screen shows for scores of 100, 140 and 180, and voice scoring where you say your darts ("treble twenty") and the app adds them up.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
@@ -95,7 +95,14 @@ select{min-height:44px;font-size:16px;border-radius:10px;border:1px solid var(--
 #ttotal{font:700 28px "Barlow Condensed",sans-serif}
 #hint{color:var(--cream);font-weight:600}
 #hint em{font-style:normal;color:var(--mute);font-weight:400}
-.acts{display:grid;grid-template-columns:1fr 1fr 1.6fr;gap:10px;margin-top:14px}
+.acts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr)) minmax(0,1.4fr);gap:10px;margin-top:14px}
+@media(max-width:520px){.acts{grid-template-columns:repeat(3,minmax(0,1fr))}#nextBtn{grid-column:1/-1}}
+.mic{display:inline-flex;align-items:center;justify-content:center;gap:8px}
+.mic svg{width:20px;height:20px;flex:none}
+.mic.on{background:var(--red);border-color:var(--red);color:#fff}
+.vmsg{margin:10px 0 0;padding:10px 14px;border-radius:10px;background:var(--panel2);border-left:4px solid var(--mute)}
+.vmsg.ok{border-left-color:var(--grn)}.vmsg.warn{border-left-color:#d77}
+@media(prefers-reduced-motion:no-preference){.mic.on svg{animation:blink 1.2s ease-in-out infinite}@keyframes blink{50%{opacity:.35}}}
 .acts .btn{min-height:56px;font-size:18px}
 .banner{margin-bottom:12px;padding:14px 16px;border-radius:14px;background:var(--red);color:#fff;font:700 28px "Barlow Condensed",sans-serif;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
 .banner.soft{background:var(--panel2);color:var(--ink);border:1px solid var(--line)}
@@ -125,7 +132,6 @@ select{min-height:44px;font-size:16px;border-radius:10px;border:1px solid var(--
 #fx{position:fixed;inset:0;z-index:20;display:grid;place-items:center;overflow:hidden;visibility:hidden;opacity:0;transition:opacity .35s,visibility 0s .35s;cursor:pointer}
 #fx.on{visibility:visible;opacity:1;transition:opacity .15s}
 #fx.t1{background:rgba(8,12,10,.6)}#fx.t2{background:rgba(120,14,14,.55)}#fx.t3{background:rgba(226,59,59,.55)}
-#fxc{position:absolute;inset:0;width:100%;height:100%}
 #fx .rays{position:absolute;width:260vmax;height:260vmax;left:50%;top:50%;margin:-130vmax 0 0 -130vmax;background:repeating-conic-gradient(rgba(255,255,255,.16) 0 9deg,transparent 9deg 18deg);opacity:0}
 #fx.t2 .rays,#fx.t3 .rays{opacity:1}
 #fxt{position:relative;display:grid;justify-items:center;text-align:center;padding:0 16px}
@@ -204,10 +210,12 @@ select{min-height:44px;font-size:16px;border-radius:10px;border:1px solid var(--
       <div class="tline"><span id="ttotal"></span><span id="hint"></span></div>
     </div>
     <div class="acts">
+      <button id="micBtn" class="btn mic" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8.5" y="2" width="7" height="13" rx="3.5" fill="currentColor"/><path d="M5 11a7 7 0 0 0 14 0M12 18v4" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg>Voice</button>
       <button id="missBtn" class="btn">Miss</button>
       <button id="undoBtn" class="btn">Undo</button>
       <button id="nextBtn" class="btn pri">Next player</button>
     </div>
+    <p id="voiceMsg" class="vmsg" hidden></p>
   </section>
 </main>
 
@@ -217,8 +225,9 @@ select{min-height:44px;font-size:16px;border-radius:10px;border:1px solid var(--
     <div class="games" id="gameList"></div>
     <h3>Options</h3>
     <div class="opts" id="optList"></div>
-    <h3>Celebrations</h3>
+    <h3>Sound and voice</h3>
     <div class="opts">
+      <label>Voice scoring in <select id="voiceLang"><option value="en-GB">English</option><option value="nl-NL">Nederlands</option></select></label>
       <label class="tog"><input type="checkbox" id="fxOn" checked> Big-score shows from 100</label>
       <span style="color:var(--mute)">Preview</span>
       <button class="btn" data-fx="100">100</button><button class="btn" data-fx="140">140</button><button class="btn" data-fx="180">180</button><button class="btn" data-fx="win">Checkout</button>
@@ -234,7 +243,7 @@ select{min-height:44px;font-size:16px;border-radius:10px;border:1px solid var(--
 </div>
 
 <canvas id="pc" hidden></canvas>
-<div id="fx" aria-live="assertive"><div class="rays"></div><canvas id="fxc"></canvas><div id="fxt"></div></div>
+<div id="fx" aria-live="assertive"><div class="rays"></div><div id="fxt"></div></div>
 
 <script>
 {
@@ -453,88 +462,43 @@ function undo() {
   save(); render();
 }
 
-/* ---------- Big-score celebrations ---------- */
-const fx = $('fx'), fxc = $('fxc'), fxt = $('fxt'), calm = matchMedia('(prefers-reduced-motion: reduce)');
-const fxctx = fxc.getContext('2d');
-const COLS = ['#e23b3b', '#efe3c4', '#2a9a55', '#ffffff', '#ff5148', '#f5c542'];
-let actx = null, parts = [], fxRaf = 0, fxTimers = [];
-$('fxOn').checked = store.get('fx', true);
-$('fxOn').onchange = e => store.set('fx', e.target.checked);
+/* ---------- Audio clips (caller and crowd, recorded with ElevenLabs) ---------- */
+const CLIPS = {};
+['180', 'gameshot', 'crowd'].forEach(k => { const a = new Audio(`sounds/${k}.mp3`); a.preload = 'auto'; CLIPS[k] = a; });
+let unlocked = false;
+// phones only allow sound after a tap: prime every clip on the first one
 addEventListener('pointerdown', () => {
-  try { if (!actx) actx = new (window.AudioContext || window.webkitAudioContext)(); else if (actx.state === 'suspended') actx.resume(); } catch (e) {}
+  if (unlocked) return; unlocked = true;
+  for (const a of Object.values(CLIPS)) {
+    a.muted = true;
+    a.play().then(() => { a.pause(); a.currentTime = 0; a.muted = false; }).catch(() => { a.muted = false; });
+  }
 }, true);
-const sfxOn = () => actx && $('speakOn').checked;
-
-// synthesized crowd roar, air horn and boom (no sound files needed)
-function noiseSrc(dur) {
-  const b = actx.createBuffer(1, Math.ceil(actx.sampleRate * dur), actx.sampleRate), d = b.getChannelData(0);
-  for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
-  const s = actx.createBufferSource(); s.buffer = b; return s;
-}
-function crowd(dur, level) {
-  if (!sfxOn()) return;
-  const t = actx.currentTime, src = noiseSrc(dur), bp = actx.createBiquadFilter(), hp = actx.createBiquadFilter(), g = actx.createGain();
-  bp.type = 'bandpass'; bp.frequency.value = 1000; bp.Q.value = .6;
-  hp.type = 'highpass'; hp.frequency.value = 250;
-  g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(level, t + .4);
-  g.gain.setValueAtTime(level, t + dur * .5); g.gain.exponentialRampToValueAtTime(.001, t + dur);
-  const lfo = actx.createOscillator(), lg = actx.createGain();
-  lfo.frequency.value = 5.5; lg.gain.value = level * .3; lfo.connect(lg).connect(g.gain);
-  src.connect(hp).connect(bp).connect(g).connect(actx.destination);
-  src.start(t); lfo.start(t); src.stop(t + dur); lfo.stop(t + dur);
-}
-function horn(at, len) {
-  if (!sfxOn()) return;
-  const t = actx.currentTime + at, g = actx.createGain(), lp = actx.createBiquadFilter();
-  lp.type = 'lowpass'; lp.frequency.value = 2600;
-  g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.13, t + .03);
-  g.gain.setValueAtTime(.13, t + len - .06); g.gain.linearRampToValueAtTime(0, t + len);
-  lp.connect(g).connect(actx.destination);
-  [233, 294, 349, 466].forEach(f => {
-    const o = actx.createOscillator(); o.type = 'sawtooth';
-    o.frequency.setValueAtTime(f * .93, t); o.frequency.linearRampToValueAtTime(f, t + .09);
-    o.connect(lp); o.start(t); o.stop(t + len);
+function clip(k, vol = 1) {
+  return new Promise(res => {
+    if (!$('speakOn').checked) return res(false);
+    const a = CLIPS[k];
+    let done = false;
+    const fin = ok => { if (done) return; done = true; talkEnd(); res(ok); };
+    try {
+      a.pause(); a.currentTime = 0; a.volume = vol; a.muted = false;
+      talkStart();
+      a.onended = () => fin(true); a.onerror = () => fin(false);
+      a.play().catch(() => fin(false));
+    } catch (e) { fin(false); }
   });
 }
-function boom(level) {
-  if (!sfxOn()) return;
-  const t = actx.currentTime, o = actx.createOscillator(), g = actx.createGain();
-  o.frequency.setValueAtTime(150, t); o.frequency.exponentialRampToValueAtTime(38, t + .6);
-  g.gain.setValueAtTime(level, t); g.gain.exponentialRampToValueAtTime(.001, t + .8);
-  o.connect(g).connect(actx.destination); o.start(t); o.stop(t + .8);
+// wait until the dart call has finished before the big call
+function whenQuiet(fn, waited = 0) {
+  let busy = false; try { busy = speechSynthesis.speaking; } catch (e) {}
+  if (busy && waited < 3000) setTimeout(() => whenQuiet(fn, waited + 100), 100); else fn();
 }
 
-// confetti and fireworks
-function burst(x, y, n, ang, spread, speed, kind, col) {
-  if (parts.length > 900) return;
-  for (let i = 0; i < n; i++) {
-    const a = ang + (Math.random() - .5) * spread, s = speed * (.55 + Math.random() * .7);
-    parts.push({x, y, vx: Math.cos(a) * s, vy: Math.sin(a) * s, kind, c: col || COLS[(Math.random() * COLS.length) | 0],
-      r: Math.random() * 6.3, vr: (Math.random() - .5) * .5, w: 7 + Math.random() * 8, h: 4 + Math.random() * 5,
-      life: kind ? 60 + Math.random() * 35 : 260});
-  }
-  if (!fxRaf) fxRaf = requestAnimationFrame(fxLoop);
-}
-const firework = (x, y) => burst(x, y, 80, 0, 6.3, 7, 1, COLS[(Math.random() * COLS.length) | 0]);
-function fxLoop() {
-  const W = innerWidth, H = innerHeight, dpr = devicePixelRatio || 1;
-  if (fxc.width !== Math.round(W * dpr)) { fxc.width = Math.round(W * dpr); fxc.height = Math.round(H * dpr); }
-  fxctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-  fxctx.clearRect(0, 0, W, H);
-  for (const p of parts) {
-    if (p.kind) { p.vx *= .96; p.vy = p.vy * .96 + .06; }
-    else { p.vx *= .985; p.vy = Math.min(p.vy + .22, 6); p.r += p.vr; }
-    p.x += p.vx; p.y += p.vy; p.life--;
-    fxctx.globalAlpha = p.kind ? Math.max(0, p.life / 70) : 1;
-    fxctx.fillStyle = p.c;
-    if (p.kind) { fxctx.beginPath(); fxctx.arc(p.x, p.y, 2.6, 0, 6.3); fxctx.fill(); }
-    else { fxctx.save(); fxctx.translate(p.x, p.y); fxctx.rotate(p.r); fxctx.fillRect(-p.w / 2, -p.h / 2 * Math.abs(Math.cos(p.r * 2)), p.w, p.h * Math.abs(Math.cos(p.r * 2)) + 1); fxctx.restore(); }
-  }
-  fxctx.globalAlpha = 1;
-  parts = parts.filter(p => p.life > 0 && p.y < H + 30);
-  fxRaf = parts.length ? requestAnimationFrame(fxLoop) : 0;
-}
-
+/* ---------- Big-score shows ---------- */
+const fx = $('fx'), fxt = $('fxt'), calm = matchMedia('(prefers-reduced-motion: reduce)');
+let fxTimers = [];
+$('fxOn').checked = store.get('fx', true);
+$('fxOn').onchange = e => store.set('fx', e.target.checked);
 function hideFx() {
   fxTimers.forEach(clearTimeout); fxTimers = [];
   fx.classList.remove('on'); document.body.classList.remove('shake');
@@ -542,7 +506,9 @@ function hideFx() {
 fx.addEventListener('click', hideFx);
 function celebrate(n, kind, who) {
   const tier = kind === 'win' ? 3 : n >= 180 ? 3 : n >= 140 ? 2 : n >= 100 ? 1 : 0;
-  if (!tier || !$('fxOn').checked) return;
+  if (!tier) return;
+  clip('crowd', tier === 3 ? 1 : tier === 2 ? .6 : .35);
+  if (!$('fxOn').checked) return;
   hideFx();
   const cap = kind === 'win' ? `${who} wins` : n >= 180 ? 'Maximum!' : n >= 140 ? 'Ton-forty!' : 'Ton!';
   const big = kind === 'win' ? 'Game shot' : n;
@@ -554,25 +520,7 @@ function celebrate(n, kind, who) {
   const later = (ms, f) => fxTimers.push(setTimeout(f, ms));
   later(tier === 3 ? 5200 : tier === 2 ? 3300 : 2500, hideFx);
   try { navigator.vibrate?.(tier === 3 ? [250, 90, 250, 90, 500] : [160]); } catch (e) {}
-
-  // sound
-  boom(tier === 1 ? .45 : .6);
-  crowd(tier === 3 ? 5.5 : tier === 2 ? 3.6 : 2.6, tier === 3 ? .5 : tier === 2 ? .38 : .28);
-  if (tier >= 2) horn(.05, .45);
-  if (tier === 3) { horn(.6, .45); horn(1.15, 1.1); }
-
-  if (calm.matches) return;
-  if (tier >= 2) { document.body.classList.add('shake'); later(600, () => document.body.classList.remove('shake')); }
-  const W = innerWidth, H = innerHeight;
-  if (tier === 1) { burst(W * .5, H * .55, 140, -Math.PI / 2, 2.2, 15, 0); }
-  if (tier === 2) {
-    burst(0, H, 110, -1.05, .6, 21, 0); burst(W, H, 110, -2.09, .6, 21, 0);
-    [0, 350, 700].forEach((ms, i) => later(ms, () => firework(W * (.25 + .25 * i), H * (.22 + .08 * (i % 2)))));
-  }
-  if (tier === 3) {
-    for (let k = 0; k < 18; k++) later(k * 140, () => { burst(0, H, 26, -1.05, .5, 23, 0); burst(W, H, 26, -2.09, .5, 23, 0); });
-    for (let k = 0; k < 9; k++) later(k * 420, () => firework(W * (.12 + Math.random() * .76), H * (.12 + Math.random() * .35)));
-  }
+  if (tier === 3 && !calm.matches) { document.body.classList.add('shake'); later(600, () => document.body.classList.remove('shake')); }
 }
 $('setup').addEventListener('click', e => {
   const b = e.target.closest('[data-fx]'); if (!b) return;
@@ -598,24 +546,129 @@ function pickVoice() {
 try { pickVoice(); speechSynthesis.onvoiceschanged = pickVoice; } catch (e) {}
 function say(t, rate, pitch) {
   if (!$('speakOn').checked) return;
-  try { const u = new SpeechSynthesisUtterance(t); u.rate = rate; u.pitch = pitch; u.volume = 1; if (voice) u.voice = voice; speechSynthesis.speak(u); } catch (e) {}
+  try {
+    const u = new SpeechSynthesisUtterance(t); u.rate = rate; u.pitch = pitch; u.volume = 1; if (voice) u.voice = voice;
+    talkStart(); let done = false; const fin = () => { if (!done) { done = true; talkEnd(); } };
+    u.onend = fin; u.onerror = fin; setTimeout(fin, 8000);
+    speechSynthesis.speak(u);
+  } catch (e) {}
 }
 // caller-style score calls: the bigger the score, the more excited
 function hype(n) {
-  if (n >= 180) { say('One hundred', .75, 1.25); say('and', .7, 1.35); say('eighty!', .5, 1.8); }
-  else if (n >= 140) say(words(n) + '!', .78, 1.5);
-  else if (n >= 100) say(words(n) + '!', .86, 1.32);
+  if (n >= 180) whenQuiet(() => clip('180').then(ok => { if (!ok) say('One hundred and eighty!', .8, 1.4); }));
+  else if (n >= 140) say(words(n) + '!', .8, 1.35);
+  else if (n >= 100) say(words(n) + '!', .88, 1.2);
   else say(n ? words(n) : 'No score', 1, 1);
 }
 function hypeWin(name, co) {
-  say('Game shot!', .8, 1.5);
-  if (co >= 100) say(`a ${words(co)} checkout!`, .8, 1.45);
-  say(`${name} wins!`, .9, 1.3);
+  whenQuiet(() => clip('gameshot').then(ok => {
+    if (!ok) say('Game shot!', .85, 1.3);
+    if (co >= 100) say(`a ${words(co)} checkout!`, .85, 1.3);
+    say(`${name} wins!`, .9, 1.15);
+  }));
 }
+function speak(t) { say(t, 1.05, 1); }
 
-function speak(t) {
-  if (!$('speakOn').checked) return;
-  say(t, 1.05, 1);
+/* ---------- Voice scoring: say your darts ---------- */
+const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+const mic = {rec: null, want: false, talking: 0, since: 0, t: 0};
+$('voiceLang').value = store.get('vlang', /^nl/i.test(navigator.language || '') ? 'nl-NL' : 'en-GB');
+$('voiceLang').onchange = e => { store.set('vlang', e.target.value); if (mic.want) { stopMic(); startMic(); } };
+const nl = () => $('voiceLang').value.startsWith('nl');
+function vmsg(t, kind) { const el = $('voiceMsg'); el.hidden = !t; el.className = 'vmsg ' + (kind || ''); el.textContent = t; }
+function setMicBtn(on) { $('micBtn').classList.toggle('on', on); $('micBtn').setAttribute('aria-pressed', String(on)); }
+function startMic() {
+  if (!SR) { vmsg('Voice scoring needs Chrome, Edge or Safari.', 'warn'); return; }
+  mic.want = true; setMicBtn(true);
+  vmsg(nl() ? 'Luisteren… zeg bijvoorbeeld "triple twintig", "dubbel zestien", "bull" of "mis".'
+            : 'Listening… say e.g. "treble twenty", "double sixteen", "five", "bull" or "miss".');
+  listen();
+}
+function stopMic() { mic.want = false; setMicBtn(false); try { mic.rec?.abort(); } catch (e) {} mic.rec = null; vmsg(''); }
+function listen() {
+  if (mic.talking > 0 && Date.now() - mic.since > 15000) mic.talking = 0;
+  if (!mic.want || mic.talking > 0 || mic.rec) return;
+  const r = new SR(); mic.rec = r;
+  r.lang = $('voiceLang').value; r.continuous = true; r.interimResults = false; r.maxAlternatives = 4;
+  r.onresult = e => {
+    for (let i = e.resultIndex; i < e.results.length; i++) {
+      if (!e.results[i].isFinal || mic.talking > 0) continue;
+      heard([...e.results[i]].map(a => a.transcript));
+    }
+  };
+  r.onerror = e => {
+    if (e.error === 'not-allowed' || e.error === 'service-not-allowed' || e.error === 'audio-capture') {
+      mic.want = false; setMicBtn(false);
+      vmsg(nl() ? 'Microfoon geblokkeerd. Sta de microfoon toe voor deze pagina.' : 'Microphone blocked. Allow microphone access for this page and try again.', 'warn');
+    }
+  };
+  r.onend = () => { mic.rec = null; if (mic.want && mic.talking <= 0) { clearTimeout(mic.t); mic.t = setTimeout(listen, 250); } };
+  try { r.start(); } catch (e) { mic.rec = null; }
+}
+// the mic pauses while the app talks, so it never scores its own calls
+function talkStart() { if (!mic.talking) mic.since = Date.now(); mic.talking++; try { mic.rec?.abort(); } catch (e) {} }
+function talkEnd() { mic.talking = Math.max(0, mic.talking - 1); if (!mic.talking && mic.want) { clearTimeout(mic.t); mic.t = setTimeout(listen, 350); } }
+$('micBtn').onclick = () => mic.want ? stopMic() : startMic();
+
+const W1 = {zero:0, one:1, two:2, three:3, four:4, five:5, six:6, seven:7, eight:8, nine:9, ten:10, eleven:11, twelve:12, thirteen:13,
+  fourteen:14, fifteen:15, sixteen:16, seventeen:17, eighteen:18, nineteen:19, twenty:20, thirty:30, forty:40, fourty:40, fifty:50, sixty:60,
+  een:1, 'één':1, twee:2, drie:3, vier:4, vijf:5, zes:6, zeven:7, acht:8, negen:9, tien:10, elf:11, twaalf:12, dertien:13, veertien:14,
+  vijftien:15, zestien:16, zeventien:17, achttien:18, negentien:19, twintig:20, dertig:30, veertig:40, vijftig:50, zestig:60};
+const SLANG = {top:20, tops:20};                        // "double top" = D20
+const SOUNDALIKE = {won:1, to:2, too:2, tree:3, free:3, for:4, fore:4, ate:8, sicks:6, nein:9};   // only after treble/double/single
+const MULT = {treble:3, triple:3, trebles:3, triples:3, trebble:3, tribble:3, trouble:3, tremble:3, trippel:3, driedubbel:3, t:3,
+  double:2, doubles:2, dubble:2, dubbel:2, dub:2, d:2, single:1, singles:1, singel:1, enkel:1, enkele:1, s:1};
+const BULL = new Set(['bull', 'bulls', 'bullseye', 'bul', 'roos', 'bullseyes']);
+const OUTER = new Set(['outer', 'outside', 'buitenste', 'small', 'kleine', 'green', 'groene']);
+const MISS = new Set(['miss', 'missed', 'mist', 'mis', 'gemist', 'nothing', 'niks', 'niets', 'nul', 'bounce', 'bounced', 'bouncer']);
+const NEXT = new Set(['next', 'volgende', 'klaar']);
+const UNDO = new Set(['undo', 'back', 'cancel', 'wrong', 'terug', 'fout', 'oops']);
+function parseCall(text) {
+  let t = ' ' + text.toLowerCase() + ' ';
+  t = t.replace(/bull'?s[\s-]?eye/g, 'bull').replace(/no score|geen score/g, 'miss')
+       .replace(/(een|één|twee|drie|vier|vijf|zes|zeven|acht|negen)[eë]n(twintig|dertig|veertig|vijftig|zestig)/g, (m, a, b) => ' ' + (W1[a] + W1[b]) + ' ')
+       .replace(/\b([tds])\s?(\d{1,2})\b/g, '$1 $2')
+       .replace(/(\d)([a-z])|([a-z])(\d)/g, '$1$3 $2$4')
+       .replace(/[^a-z0-9éë\s]/g, ' ');
+  const tok = t.split(/\s+/).filter(Boolean), out = [];
+  let mult = 0, outer = false;
+  const num = (w, loose) => /^\d+$/.test(w) ? +w : w in W1 ? W1[w] : w in SLANG ? SLANG[w] : loose && w in SOUNDALIKE ? SOUNDALIKE[w] : null;
+  for (let i = 0; i < tok.length; i++) {
+    const w = tok[i];
+    if (NEXT.has(w)) { out.push('next'); break; }          // nothing after a command counts ("next one")
+    if (UNDO.has(w)) { out.push('undo'); break; }
+    if (w in MULT && !(w.length === 1 && !/^\d/.test(tok[i + 1] || ''))) { mult = MULT[w]; continue; }
+    if (OUTER.has(w)) { outer = true; continue; }
+    if (BULL.has(w)) { out.push(outer || mult === 1 ? {seg:25, mult:1} : {seg:25, mult:2}); mult = 0; outer = false; continue; }
+    if (MISS.has(w)) { out.push({seg:0, mult:0}); mult = 0; continue; }
+    if (w === 'madhouse') { out.push({seg:1, mult:2}); mult = 0; continue; }
+    let n = num(w, !!mult);
+    if (n == null) continue;
+    if (!mult && n >= 20 && n <= 60 && n % 10 === 0) { const nx = num(tok[i + 1] || '', false); if (nx >= 1 && nx <= 9) { n += nx; i++; } }
+    if (mult) { if (n >= 1 && n <= 20) out.push({seg:n, mult}); else if (n === 25) out.push({seg:25, mult: mult === 2 ? 2 : 1}); mult = 0; continue; }
+    if (n === 0) out.push({seg:0, mult:0});
+    else if (n <= 20) out.push({seg:n, mult:1});
+    else if (n === 25) out.push({seg:25, mult:1});
+    else if (n === 50) out.push({seg:25, mult:2});
+    else if (n <= 60 && n % 3 === 0) out.push({seg:n / 3, mult:3});
+    else if (n <= 40 && n % 2 === 0) out.push({seg:n / 2, mult:2});
+  }
+  return out;
+}
+function heard(alts) {
+  for (const t of alts) {
+    const acts = parseCall(t);
+    if (!acts.length) continue;
+    const got = [];
+    for (const a of acts) {
+      if (a === 'undo') { undo(); got.push(nl() ? 'ongedaan' : 'undo'); }
+      else if (a === 'next') { nextTurn('btn'); got.push(nl() ? 'volgende speler' : 'next player'); }
+      else if (S && !S.over && !S.done) { addDart(a, 'voice'); got.push(label(a)); }
+    }
+    vmsg(`"${t.trim()}" → ${got.join(', ') || (nl() ? 'beurt is al vol' : 'turn is already full')}`, got.length ? 'ok' : 'warn');
+    return;
+  }
+  vmsg((nl() ? 'Niet verstaan: ' : "Didn't catch that: ") + `"${(alts[0] || '').trim()}"`, 'warn');
 }
 
 /* ---------- Dartboard SVG ---------- */
@@ -1113,7 +1166,7 @@ function start(data) {
   if (S) render(); else openSetup();
 }
 hot?.ready ? hot.ready(start) : start(hot?.data ?? {});
-window.__darts = {scoreAt, checkout, cam, get S() { return S; }, addDart, nextTurn, newGame};
+window.__darts = {scoreAt, checkout, cam, parseCall, heard, get S() { return S; }, addDart, nextTurn, newGame};
 }
 </script>
 </body>
