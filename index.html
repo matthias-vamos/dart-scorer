@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Dart scorer</title>
-<meta name="claude:search" content="A darts scoring app that watches the dartboard through a phone or webcam camera and scores each dart automatically, with a tap-to-score dartboard as backup. Play X01 (301/501/701), Cricket, Around the Clock, Shanghai, Count-Up and Bob's 27 for up to six players. Dark pub-style scoreboard with a drawn dartboard, checkout hints and spoken scores.">
+<meta name="claude:search" content="A darts scoring app that watches the dartboard through a phone or webcam camera and scores each dart automatically, with a tap-to-score dartboard as backup. Play X01 (301/501/701), Cricket, Around the Clock, Shanghai, Count-Up and Bob's 27 for up to six players. Dark pub-style scoreboard with a drawn dartboard, checkout hints, excited caller-style score calls and confetti, fireworks and crowd-roar celebrations for scores of 100, 140 and 180.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
@@ -120,13 +120,41 @@ select{min-height:44px;font-size:16px;border-radius:10px;border:1px solid var(--
 .prow button{width:44px}
 .foot{display:flex;gap:10px;justify-content:flex-end;margin-top:22px;flex-wrap:wrap}
 @media(prefers-reduced-motion:no-preference){.slot.f{animation:pop .18s ease-out}@keyframes pop{from{transform:scale(.9)}to{transform:none}}}
+
+/* big-score celebrations */
+#fx{position:fixed;inset:0;z-index:20;display:grid;place-items:center;overflow:hidden;visibility:hidden;opacity:0;transition:opacity .35s,visibility 0s .35s;cursor:pointer}
+#fx.on{visibility:visible;opacity:1;transition:opacity .15s}
+#fx.t1{background:rgba(8,12,10,.6)}#fx.t2{background:rgba(120,14,14,.55)}#fx.t3{background:rgba(226,59,59,.55)}
+#fxc{position:absolute;inset:0;width:100%;height:100%}
+#fx .rays{position:absolute;width:260vmax;height:260vmax;left:50%;top:50%;margin:-130vmax 0 0 -130vmax;background:repeating-conic-gradient(rgba(255,255,255,.16) 0 9deg,transparent 9deg 18deg);opacity:0}
+#fx.t2 .rays,#fx.t3 .rays{opacity:1}
+#fxt{position:relative;display:grid;justify-items:center;text-align:center;padding:0 16px}
+#fxt b{font:700 clamp(130px,34vw,360px)/.82 "Barlow Condensed",sans-serif;color:#fff;text-shadow:5px 5px 0 #e23b3b,10px 10px 0 #1f8a45,15px 15px 0 #111,0 0 60px rgba(255,255,255,.55)}
+#fx.t1 #fxt b{font-size:clamp(110px,26vw,260px)}
+#fx.win #fxt b{font-size:clamp(76px,17vw,190px);line-height:.9}
+#fxt span{font:700 clamp(34px,8vw,84px)/1 "Barlow Condensed",sans-serif;color:var(--cream);margin-top:14px;text-shadow:3px 3px 0 #000}
+#fxt small{font:600 clamp(18px,3.5vw,28px) Barlow,sans-serif;color:#fff;margin-top:10px;text-shadow:2px 2px 0 #000}
+@media(prefers-reduced-motion:no-preference){
+  #fx.on #fxt b{animation:slam .65s cubic-bezier(.2,1.6,.4,1) both}
+  #fx.on #fxt span{animation:slam .6s .25s cubic-bezier(.2,1.6,.4,1) both}
+  #fx.on.t3 #fxt b{animation:slam .65s cubic-bezier(.2,1.6,.4,1) both,throb .5s .65s ease-in-out infinite alternate}
+  #fx.on .rays{animation:spin 9s linear infinite}
+  #fx.on.t3 .rays{animation-duration:4s}
+  #fx.on.t3{animation:strobe 1.2s steps(1) infinite}
+  body.shake .game,body.shake .top{animation:shake .55s}
+  @keyframes slam{0%{transform:scale(4) rotate(-10deg);opacity:0}60%{transform:scale(.92) rotate(2deg);opacity:1}80%{transform:scale(1.05)}100%{transform:none}}
+  @keyframes throb{to{transform:scale(1.09)}}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  @keyframes strobe{0%{background:rgba(226,59,59,.6)}33%{background:rgba(31,138,69,.6)}66%{background:rgba(20,20,20,.7)}}
+  @keyframes shake{0%,100%{transform:none}15%{transform:translate(-14px,6px)}30%{transform:translate(12px,-8px)}45%{transform:translate(-9px,-5px)}60%{transform:translate(8px,7px)}80%{transform:translate(-4px,2px)}}
+}
 </style>
 </head>
 <body>
 <header class="top">
   <svg class="logo" viewBox="-10 -10 20 20" aria-hidden="true"><circle r="9.6" fill="#1b1b1b"/><circle r="7.4" fill="#e23b3b"/><circle r="6.4" fill="#efe3c4"/><circle r="3.6" fill="#2a9a55"/><circle r="2.6" fill="#1b1b1b"/><circle r="1.1" fill="#e23b3b"/></svg>
   <div class="ttl"><h1>Dart scorer</h1><span id="gameInfo"></span></div>
-  <label class="tog"><input type="checkbox" id="speakOn" checked> Call scores</label>
+  <label class="tog"><input type="checkbox" id="speakOn" checked> Sound</label>
   <button id="newBtn" class="btn">New game</button>
 </header>
 
@@ -189,6 +217,12 @@ select{min-height:44px;font-size:16px;border-radius:10px;border:1px solid var(--
     <div class="games" id="gameList"></div>
     <h3>Options</h3>
     <div class="opts" id="optList"></div>
+    <h3>Celebrations</h3>
+    <div class="opts">
+      <label class="tog"><input type="checkbox" id="fxOn" checked> Big-score shows from 100</label>
+      <span style="color:var(--mute)">Preview</span>
+      <button class="btn" data-fx="100">100</button><button class="btn" data-fx="140">140</button><button class="btn" data-fx="180">180</button><button class="btn" data-fx="win">Checkout</button>
+    </div>
     <h3>Players</h3>
     <div class="plist" id="plist"></div>
     <div class="foot">
@@ -200,6 +234,7 @@ select{min-height:44px;font-size:16px;border-radius:10px;border:1px solid var(--
 </div>
 
 <canvas id="pc" hidden></canvas>
+<div id="fx" aria-live="assertive"><div class="rays"></div><canvas id="fxc"></canvas><div id="fxt"></div></div>
 
 <script>
 {
@@ -374,7 +409,9 @@ function addDart(d, src) {
   if (r === 'win') {
     p.darts += S.turn.length; p.last = S.turn.slice();
     S.done = S.over = true; S.winners = [S.cur];
-    speak(`Game shot. ${p.name} wins`);
+    const co = S.turn.reduce((a, x) => a + val(x), 0);
+    hypeWin(p.name, S.game === 'x01' ? co : 0);
+    celebrate(S.game === 'x01' ? co : 0, 'win', p.name);
   } else if (r === 'bust') { S.msg = 'Bust'; closeTurn(); }
   else if (S.turn.length >= 3) closeTurn();
   save(); render();
@@ -385,7 +422,7 @@ function closeTurn() {
   G().turnEnd?.(S, p);
   p.darts += 3; p.last = S.turn.slice();
   if (S.msg === 'Bust') speak('Bust');
-  else if (['x01','countup','shanghai'].includes(S.game)) { const t = S.turn.reduce((a, d) => a + val(d), 0); speak(t ? String(t) : 'No score'); }
+  else if (['x01','countup','shanghai'].includes(S.game)) { const t = S.turn.reduce((a, d) => a + val(d), 0); hype(t); celebrate(t, 'score'); }
 }
 function nextTurn(src) {
   if (!S || S.over) return;
@@ -406,7 +443,8 @@ function endGame() {
   const best = Math.max(...S.players.map(G().rank));
   S.winners = S.players.map((p, i) => G().rank(p) === best ? i : -1).filter(i => i >= 0);
   S.over = S.done = true; S.turn = [];
-  speak(S.winners.length > 1 ? 'Draw' : `${S.players[S.winners[0]].name} wins`);
+  if (S.winners.length > 1) speak('Draw');
+  else { const w = S.players[S.winners[0]].name; hypeWin(w, 0); celebrate(0, 'win', w); }
   save(); render();
 }
 function undo() {
@@ -415,10 +453,169 @@ function undo() {
   save(); render();
 }
 
+/* ---------- Big-score celebrations ---------- */
+const fx = $('fx'), fxc = $('fxc'), fxt = $('fxt'), calm = matchMedia('(prefers-reduced-motion: reduce)');
+const fxctx = fxc.getContext('2d');
+const COLS = ['#e23b3b', '#efe3c4', '#2a9a55', '#ffffff', '#ff5148', '#f5c542'];
+let actx = null, parts = [], fxRaf = 0, fxTimers = [];
+$('fxOn').checked = store.get('fx', true);
+$('fxOn').onchange = e => store.set('fx', e.target.checked);
+addEventListener('pointerdown', () => {
+  try { if (!actx) actx = new (window.AudioContext || window.webkitAudioContext)(); else if (actx.state === 'suspended') actx.resume(); } catch (e) {}
+}, true);
+const sfxOn = () => actx && $('speakOn').checked;
+
+// synthesized crowd roar, air horn and boom (no sound files needed)
+function noiseSrc(dur) {
+  const b = actx.createBuffer(1, Math.ceil(actx.sampleRate * dur), actx.sampleRate), d = b.getChannelData(0);
+  for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+  const s = actx.createBufferSource(); s.buffer = b; return s;
+}
+function crowd(dur, level) {
+  if (!sfxOn()) return;
+  const t = actx.currentTime, src = noiseSrc(dur), bp = actx.createBiquadFilter(), hp = actx.createBiquadFilter(), g = actx.createGain();
+  bp.type = 'bandpass'; bp.frequency.value = 1000; bp.Q.value = .6;
+  hp.type = 'highpass'; hp.frequency.value = 250;
+  g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(level, t + .4);
+  g.gain.setValueAtTime(level, t + dur * .5); g.gain.exponentialRampToValueAtTime(.001, t + dur);
+  const lfo = actx.createOscillator(), lg = actx.createGain();
+  lfo.frequency.value = 5.5; lg.gain.value = level * .3; lfo.connect(lg).connect(g.gain);
+  src.connect(hp).connect(bp).connect(g).connect(actx.destination);
+  src.start(t); lfo.start(t); src.stop(t + dur); lfo.stop(t + dur);
+}
+function horn(at, len) {
+  if (!sfxOn()) return;
+  const t = actx.currentTime + at, g = actx.createGain(), lp = actx.createBiquadFilter();
+  lp.type = 'lowpass'; lp.frequency.value = 2600;
+  g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.13, t + .03);
+  g.gain.setValueAtTime(.13, t + len - .06); g.gain.linearRampToValueAtTime(0, t + len);
+  lp.connect(g).connect(actx.destination);
+  [233, 294, 349, 466].forEach(f => {
+    const o = actx.createOscillator(); o.type = 'sawtooth';
+    o.frequency.setValueAtTime(f * .93, t); o.frequency.linearRampToValueAtTime(f, t + .09);
+    o.connect(lp); o.start(t); o.stop(t + len);
+  });
+}
+function boom(level) {
+  if (!sfxOn()) return;
+  const t = actx.currentTime, o = actx.createOscillator(), g = actx.createGain();
+  o.frequency.setValueAtTime(150, t); o.frequency.exponentialRampToValueAtTime(38, t + .6);
+  g.gain.setValueAtTime(level, t); g.gain.exponentialRampToValueAtTime(.001, t + .8);
+  o.connect(g).connect(actx.destination); o.start(t); o.stop(t + .8);
+}
+
+// confetti and fireworks
+function burst(x, y, n, ang, spread, speed, kind, col) {
+  if (parts.length > 900) return;
+  for (let i = 0; i < n; i++) {
+    const a = ang + (Math.random() - .5) * spread, s = speed * (.55 + Math.random() * .7);
+    parts.push({x, y, vx: Math.cos(a) * s, vy: Math.sin(a) * s, kind, c: col || COLS[(Math.random() * COLS.length) | 0],
+      r: Math.random() * 6.3, vr: (Math.random() - .5) * .5, w: 7 + Math.random() * 8, h: 4 + Math.random() * 5,
+      life: kind ? 60 + Math.random() * 35 : 260});
+  }
+  if (!fxRaf) fxRaf = requestAnimationFrame(fxLoop);
+}
+const firework = (x, y) => burst(x, y, 80, 0, 6.3, 7, 1, COLS[(Math.random() * COLS.length) | 0]);
+function fxLoop() {
+  const W = innerWidth, H = innerHeight, dpr = devicePixelRatio || 1;
+  if (fxc.width !== Math.round(W * dpr)) { fxc.width = Math.round(W * dpr); fxc.height = Math.round(H * dpr); }
+  fxctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  fxctx.clearRect(0, 0, W, H);
+  for (const p of parts) {
+    if (p.kind) { p.vx *= .96; p.vy = p.vy * .96 + .06; }
+    else { p.vx *= .985; p.vy = Math.min(p.vy + .22, 6); p.r += p.vr; }
+    p.x += p.vx; p.y += p.vy; p.life--;
+    fxctx.globalAlpha = p.kind ? Math.max(0, p.life / 70) : 1;
+    fxctx.fillStyle = p.c;
+    if (p.kind) { fxctx.beginPath(); fxctx.arc(p.x, p.y, 2.6, 0, 6.3); fxctx.fill(); }
+    else { fxctx.save(); fxctx.translate(p.x, p.y); fxctx.rotate(p.r); fxctx.fillRect(-p.w / 2, -p.h / 2 * Math.abs(Math.cos(p.r * 2)), p.w, p.h * Math.abs(Math.cos(p.r * 2)) + 1); fxctx.restore(); }
+  }
+  fxctx.globalAlpha = 1;
+  parts = parts.filter(p => p.life > 0 && p.y < H + 30);
+  fxRaf = parts.length ? requestAnimationFrame(fxLoop) : 0;
+}
+
+function hideFx() {
+  fxTimers.forEach(clearTimeout); fxTimers = [];
+  fx.classList.remove('on'); document.body.classList.remove('shake');
+}
+fx.addEventListener('click', hideFx);
+function celebrate(n, kind, who) {
+  const tier = kind === 'win' ? 3 : n >= 180 ? 3 : n >= 140 ? 2 : n >= 100 ? 1 : 0;
+  if (!tier || !$('fxOn').checked) return;
+  hideFx();
+  const cap = kind === 'win' ? `${who} wins` : n >= 180 ? 'Maximum!' : n >= 140 ? 'Ton-forty!' : 'Ton!';
+  const big = kind === 'win' ? 'Game shot' : n;
+  const sub = kind === 'win' && n ? `${n} checkout` : '';
+  fxt.innerHTML = `<b>${esc(big)}</b><span>${esc(cap)}</span>${sub ? `<small>${esc(sub)}</small>` : ''}`;
+  fx.className = `t${tier}${kind === 'win' ? ' win' : ''}`;
+  void fx.offsetWidth;
+  fx.classList.add('on');
+  const later = (ms, f) => fxTimers.push(setTimeout(f, ms));
+  later(tier === 3 ? 5200 : tier === 2 ? 3300 : 2500, hideFx);
+  try { navigator.vibrate?.(tier === 3 ? [250, 90, 250, 90, 500] : [160]); } catch (e) {}
+
+  // sound
+  boom(tier === 1 ? .45 : .6);
+  crowd(tier === 3 ? 5.5 : tier === 2 ? 3.6 : 2.6, tier === 3 ? .5 : tier === 2 ? .38 : .28);
+  if (tier >= 2) horn(.05, .45);
+  if (tier === 3) { horn(.6, .45); horn(1.15, 1.1); }
+
+  if (calm.matches) return;
+  if (tier >= 2) { document.body.classList.add('shake'); later(600, () => document.body.classList.remove('shake')); }
+  const W = innerWidth, H = innerHeight;
+  if (tier === 1) { burst(W * .5, H * .55, 140, -Math.PI / 2, 2.2, 15, 0); }
+  if (tier === 2) {
+    burst(0, H, 110, -1.05, .6, 21, 0); burst(W, H, 110, -2.09, .6, 21, 0);
+    [0, 350, 700].forEach((ms, i) => later(ms, () => firework(W * (.25 + .25 * i), H * (.22 + .08 * (i % 2)))));
+  }
+  if (tier === 3) {
+    for (let k = 0; k < 18; k++) later(k * 140, () => { burst(0, H, 26, -1.05, .5, 23, 0); burst(W, H, 26, -2.09, .5, 23, 0); });
+    for (let k = 0; k < 9; k++) later(k * 420, () => firework(W * (.12 + Math.random() * .76), H * (.12 + Math.random() * .35)));
+  }
+}
+$('setup').addEventListener('click', e => {
+  const b = e.target.closest('[data-fx]'); if (!b) return;
+  if (b.dataset.fx === 'win') { hypeWin('Player 1', 121); celebrate(121, 'win', 'Player 1'); }
+  else { hype(+b.dataset.fx); celebrate(+b.dataset.fx, 'score'); }
+});
+
 /* ---------- Speech ---------- */
+const ONES = ['zero','one','two','three','four','five','six','seven','eight','nine','ten','eleven','twelve','thirteen','fourteen','fifteen','sixteen','seventeen','eighteen','nineteen'];
+const TENS = ['','','twenty','thirty','forty','fifty','sixty','seventy','eighty','ninety'];
+function words(n) {
+  if (n < 20) return ONES[n];
+  if (n < 100) return TENS[(n / 10) | 0] + (n % 10 ? '-' + ONES[n % 10] : '');
+  return 'one hundred' + (n % 100 ? ' and ' + words(n % 100) : '');
+}
+let voice = null;
+function pickVoice() {
+  try {
+    const v = speechSynthesis.getVoices();
+    voice = v.find(x => /en-GB/i.test(x.lang) && /male|daniel|arthur|george|google uk english male/i.test(x.name)) || v.find(x => /en-GB/i.test(x.lang)) || v.find(x => /^en/i.test(x.lang)) || null;
+  } catch (e) {}
+}
+try { pickVoice(); speechSynthesis.onvoiceschanged = pickVoice; } catch (e) {}
+function say(t, rate, pitch) {
+  if (!$('speakOn').checked) return;
+  try { const u = new SpeechSynthesisUtterance(t); u.rate = rate; u.pitch = pitch; u.volume = 1; if (voice) u.voice = voice; speechSynthesis.speak(u); } catch (e) {}
+}
+// caller-style score calls: the bigger the score, the more excited
+function hype(n) {
+  if (n >= 180) { say('One hundred', .75, 1.25); say('and', .7, 1.35); say('eighty!', .5, 1.8); }
+  else if (n >= 140) say(words(n) + '!', .78, 1.5);
+  else if (n >= 100) say(words(n) + '!', .86, 1.32);
+  else say(n ? words(n) : 'No score', 1, 1);
+}
+function hypeWin(name, co) {
+  say('Game shot!', .8, 1.5);
+  if (co >= 100) say(`a ${words(co)} checkout!`, .8, 1.45);
+  say(`${name} wins!`, .9, 1.3);
+}
+
 function speak(t) {
   if (!$('speakOn').checked) return;
-  try { const u = new SpeechSynthesisUtterance(t); u.rate = 1.05; speechSynthesis.speak(u); } catch (e) {}
+  say(t, 1.05, 1);
 }
 
 /* ---------- Dartboard SVG ---------- */
