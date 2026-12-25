@@ -2,7 +2,7 @@
 
 A darts scoring web app that watches your dartboard through a phone or webcam camera and scores each dart automatically. You can also tap a drawn dartboard to score.
 
-Games: X01 (301/501/701, double in/out, checkout hints), Cricket, Around the Clock, Shanghai, Count-Up and Bob's 27, for up to six players.
+Games: X01 (301/501/701, double in/out, checkout routes), Cricket, Around the Clock, Shanghai, Count-Up and Bob's 27, for up to six players.
 
 It is one page, `index.html`, plus the caller and crowd clips in `sounds/`, with no build step. The camera needs the page to be served over https (GitHub Pages works) or opened as a local file.
 
@@ -14,6 +14,10 @@ It is one page, `index.html`, plus the caller and crowd clips in `sounds/`, with
 4. Wrong score? Press **Undo** and tap where the dart really is. Missed the board? Press **Miss**.
 
 Use **Sensitivity** and **Show detection** to tune detection for your lighting.
+
+## Checkout routes
+
+In X01 with double out, once a player is on a finish (170 or less) a checkout panel shows the route to throw, for example `T20 › T11 › D14` on 121, and the board lights up the next target. It uses a standard checkout chart and updates after every dart for the darts left in the turn: hit S20 instead of T20 and it shows the new route. With one dart left and no finish, it suggests a single that leaves a good double. The caller announces "Anna, you require 121" at the start of the turn.
 
 ## Voice scoring
 
