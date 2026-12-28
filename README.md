@@ -1,6 +1,6 @@
 # dart-scorer
 
-**Oche City**: a darts career game built on a real scoring app. Your camera (or voice, or a tap on the drawn board) scores every dart, and every game earns XP for your player.
+**City Darts**: a darts career game built on a real scoring app. Your camera (or voice, or a tap on the drawn board) scores every dart, and every game earns XP for your player.
 
 - **Players:** create a player on your device, pick a starter character and skin tone, and start at level 1 with a board in your garage. Several people can have their own player on the same phone.
 - **XP and levels 1–30:** points come from scoring, tons and 180s, doubles and trebles, checkouts, wins, training sessions, a first-game-of-the-day bonus and one-off milestones.
@@ -11,6 +11,14 @@
 The scorer plays X01 (301/501/701, double in/out, first to 1–5 legs, checkout routes), Cricket, Around the Clock, Shanghai, Count-Up and Bob's 27, for up to six players or computer opponents.
 
 Files: `index.html` (scorer, camera, voice and page), `world.js` (players, XP, unlocks, rivals), `pixel.js` (all the pixel art, drawn in code) and `sounds/`. There's no build step. The camera needs https (GitHub Pages works) or a local file. Players are saved in the browser on the device you play on.
+
+
+## XP and training
+
+- **Matches** (against another player, a guest, the computer or a rival on the tour) pay XP for playing, winning, big scores, checkouts and milestones. Every player with a profile earns it.
+- **Training** has six drills: Treble practice, Doubles practice, Checkout practice, Bull practice, Around the Clock and Bob's 27. Finishing a drill earns a fixed amount of XP, plus a bonus for a new personal best. Single darts earn nothing in training.
+- After every drill you get an **analysis**: hit rates, which neighbour you miss into, whether doubles miss inside or outside, your average landing spot and spread in millimetres, a board plot and a grouping chart, and a comparison with your last session and your best. The Training screen keeps your trend per drill and the last analysis.
+- A solo game started from the game menu counts as practice and pays a fixed amount.
 
 ## Using the camera
 

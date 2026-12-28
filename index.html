@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Oche City darts</title>
+<title>City Darts</title>
 <meta name="claude:search" content="A darts career game and scoring app: create a player, earn XP from real games scored by camera, voice or tapping, level up from 1 to 30 to grow a low-poly floating city, unlock characters and board skins, and beat computer rivals on a tour that ends with the World Final at the Championship Palace. Plays X01 with checkout routes, Cricket, Around the Clock, Shanghai, Count-Up and Bob&#39;s 27, with an arena caller and big-score shows. Bright blue game look with chunky buttons, like a mobile city-builder.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -130,10 +130,49 @@ select{min-height:46px;font-size:16px;border-radius:12px;border:2px solid var(--
 .achs li:not(.ok) b{color:var(--mute)}
 
 /* nav */
-.nav{position:fixed;left:50%;bottom:max(12px,env(safe-area-inset-bottom));transform:translateX(-50%);z-index:8;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;width:min(560px,calc(100% - 24px));padding:6px;border-radius:22px;background:#fff;box-shadow:0 6px 0 rgba(8,30,80,.3),0 16px 30px rgba(8,30,80,.25)}
+.nav{position:fixed;left:50%;bottom:max(12px,env(safe-area-inset-bottom));transform:translateX(-50%);z-index:8;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:2px;width:min(640px,calc(100% - 24px));padding:6px;border-radius:22px;background:#fff;box-shadow:0 6px 0 rgba(8,30,80,.3),0 16px 30px rgba(8,30,80,.25)}
 .nav button{display:flex;flex-direction:column;align-items:center;gap:2px;min-height:58px;border:0;border-radius:16px;background:transparent;color:var(--mute);font-weight:800;font-size:14px}
 .nav svg{width:24px;height:24px}
 .nav button.on{background:#ffe9e7;color:var(--redd)}
+@media (max-width:420px){.nav button{font-size:12px}}
+
+/* training */
+.xphint{color:var(--mute);font-size:14px;margin:8px 0 0}
+.trains{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(min(440px,100%),1fr))}
+.tr{background:#fff;border-radius:20px;padding:16px 18px;box-shadow:0 5px 0 rgba(8,30,80,.28);display:flex;flex-direction:column;gap:10px}
+.trh{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.trh b{font:800 22px var(--disp)}
+.xpp{flex:none;padding:3px 10px;border-radius:999px;background:#fff4cc;color:#8a5a00;font:800 13px var(--disp)}
+.tr .what{color:var(--mute);margin:0}
+.trs{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+.trs .k{display:flex;flex-direction:column;line-height:1.2}
+.trs .k b{font:800 20px var(--disp)}
+.trs .k span{font-size:13px;color:var(--mute)}
+.trs .spark{flex:1 1 140px;min-width:120px;height:40px}
+@media (max-width:520px){.trs{gap:8px 14px}.trs .k b{font-size:17px}.trs .spark{flex-basis:100%}}
+.tro{display:flex;gap:8px;flex-wrap:wrap;align-items:center;justify-content:flex-end;margin-top:auto}
+.tro select{min-height:46px;border-radius:12px;border:2px solid var(--line);background:#fff;padding:0 10px;font-weight:700;margin-right:auto}
+.ana{display:grid;gap:12px;margin-top:10px}
+.anah{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;color:var(--mute)}
+.anah b{color:var(--ink);font:800 20px var(--disp)}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px}
+.tiles div{background:var(--soft);border-radius:14px;padding:10px 12px;display:flex;flex-direction:column;line-height:1.2}
+.tiles b{font:800 26px var(--disp)}
+.tiles span{font-size:13px;color:var(--mute);margin-top:3px}
+.cmp{display:flex;gap:6px 16px;flex-wrap:wrap;font-size:14px;color:var(--mute)}
+.cmp b{color:var(--ink)}
+.cmp .up{color:#1d7f45}.cmp .dn{color:#c03a32}
+.plots{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(240px,100%),1fr))}
+.plot{background:var(--soft);border-radius:16px;padding:10px;display:flex;flex-direction:column;gap:6px}
+.plot>b{font:800 15px var(--disp)}
+.plot svg{width:100%;max-width:300px;margin:0 auto;display:block}
+.lgd{display:flex;gap:12px;flex-wrap:wrap;font-size:13px;color:var(--mute);justify-content:center}
+.lgd i{display:inline-block;vertical-align:-2px;margin-right:4px}
+.notes{margin:0;padding-left:20px;display:grid;gap:6px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips span{padding:4px 9px;border-radius:10px;font:800 13px var(--disp);background:#e9edf3;color:var(--mute)}
+.chips span.h1{background:#d8f3e2;color:#1d6b3d}.chips span.h2{background:#bfe9cf;color:#155c33}.chips span.h3{background:#2fb463;color:#fff}
+.chips span.ok{background:#d8f3e2;color:#1d6b3d}
 
 /* play */
 .game{display:grid;grid-template-columns:minmax(0,1fr);gap:18px}
@@ -308,7 +347,7 @@ select{min-height:46px;font-size:16px;border-radius:12px;border:2px solid var(--
 <body>
 <header class="top">
   <svg class="logo" viewBox="0 0 40 40" aria-hidden="true"><polygon points="20,1 37,10.5 37,29.5 20,39 3,29.5 3,10.5" fill="#ffc93c"/><polygon points="20,1 37,10.5 20,20" fill="#ffd96b"/><polygon points="37,29.5 20,39 20,20" fill="#e0a516"/><circle cx="20" cy="20" r="11" fill="#18233a"/><circle cx="20" cy="20" r="8.5" fill="#ff5a4e"/><circle cx="20" cy="20" r="6.5" fill="#f6ead0"/><circle cx="20" cy="20" r="3.4" fill="#2fb463"/><circle cx="20" cy="20" r="1.5" fill="#ff5a4e"/></svg>
-  <div class="brand">Oche City</div>
+  <div class="brand">City Darts</div>
   <button id="meChip" class="me" aria-label="Switch player"></button>
 </header>
 
@@ -397,6 +436,7 @@ select{min-height:46px;font-size:16px;border-radius:12px;border:2px solid var(--
     </div>
     <h3>Players</h3>
     <div class="plist" id="plist"></div>
+    <p class="xphint">Players with a profile earn XP from the match: for playing, winning, big scores and checkouts.</p>
     <div class="foot">
       <button id="addP" class="btn">Add player</button>
       <button id="cancelSetup" class="btn">Cancel</button>
@@ -404,6 +444,14 @@ select{min-height:46px;font-size:16px;border-radius:12px;border:2px solid var(--
     </div>
   </div>
 </div>
+
+<section id="v-train" class="view" hidden>
+  <div class="wrap">
+    <h2>Training</h2>
+    <p class="lede">Drills with an analysis at the end: where your darts land, what you miss and how you are improving. Finishing a drill earns XP; single darts don't. Tap the board or use the camera so the analysis knows where every dart landed.</p>
+    <div id="trainList" class="trains"></div>
+  </div>
+</section>
 
 <section id="v-tour" class="view" hidden>
   <div class="wrap">
@@ -432,6 +480,7 @@ select{min-height:46px;font-size:16px;border-radius:12px;border:2px solid var(--
 <nav class="nav" aria-label="Main">
   <button id="nav-home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21V10l5-3v14M8 21V5l6-3v19M14 21V9l7 3v9" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/><path d="M2 21h20" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>City</button>
   <button id="nav-play"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2.2"/><circle cx="12" cy="12" r="5" fill="none" stroke="currentColor" stroke-width="2.2"/><circle cx="12" cy="12" r="1.6" fill="currentColor"/></svg>Play</button>
+  <button id="nav-train"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9v6M6.5 6v12M17.5 6v12M21 9v6M6.5 12h11" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>Train</button>
   <button id="nav-tour"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h10v5a5 5 0 0 1-10 0zM7 5H3c0 4 2 5 4 5M17 5h4c0 4-2 5-4 5M12 13v4M8 21h8M9 17h6v4H9z" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/></svg>Tour</button>
   <button id="nav-collect"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l9 5v10l-9 5-9-5V7z M12 12l9-5M12 12v10M12 12L3 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/></svg>Collection</button>
 </nav>
@@ -462,6 +511,15 @@ select{min-height:46px;font-size:16px;border-radius:12px;border:2px solid var(--
     <h2 id="rwTitle">Match rewards</h2>
     <div id="rwBody"></div>
     <div class="foot"><button id="rwAgain" class="btn">Play again</button><button id="rwClose" class="btn pri">See your city</button></div>
+  </div>
+</div>
+
+<div id="anaSheet" class="sheet" hidden>
+  <div class="card" role="dialog" aria-modal="true" aria-labelledby="anaTitle">
+    <button class="x" id="anaX" aria-label="Close">✕</button>
+    <h2 id="anaTitle">Last session</h2>
+    <div id="anaBody"></div>
+    <div class="foot"><button id="anaClose" class="btn pri">Close</button></div>
   </div>
 </div>
 
@@ -665,6 +723,75 @@ const GAMES = {
   }
 };
 const bobT = s => s.round <= 20 ? s.round : 25;
+/* ---------- Training drills (solo, opened from the Training screen; analysed afterwards in world.js) ---------- */
+const DBL_SET = [20, 16, 8, 10, 18, 12, 4, 2, 6, 14];
+const dblT = s => +s.opts.set === 21 ? (s.round <= 20 ? s.round : 25) : DBL_SET[s.round - 1];
+function pickFinishes(max) {
+  const lo = max <= 60 ? 2 : max <= 100 ? 61 : 101, out = [];
+  for (let g = 0; out.length < 10 && g < 5000; g++) { const n = lo + Math.floor(Math.random() * (max - lo + 1)); if (checkout(n, 3) && !out.includes(n)) out.push(n); }
+  return out;
+}
+Object.assign(GAMES, {
+  scr: {
+    drill: true, name: 'Treble practice', blurb: 'Visits at one treble: hits, misses either side and your grouping.',
+    opts: [{id:'t', label:'Target', values:[20,19,18], def:20, names:{20:'Treble 20', 19:'Treble 19', 18:'Treble 18'}}, {id:'rounds', label:'Visits', values:[10,20], def:10}],
+    init(s, p) { p.score = 0; },
+    hit(s, p, d) { p.score += val(d); },
+    rounds: s => +s.opts.rounds,
+    main: (s, p) => p.score,
+    sub: (s, p) => `Per visit <b>${p.darts ? (p.score / p.darts * 3).toFixed(1) : '–'}</b>`,
+    targets: s => [{seg: +s.opts.t, mult: 3}],
+    rank: p => p.score,
+    info: s => `T${s.opts.t}, ${s.opts.rounds} visits`
+  },
+  dbl: {
+    drill: true, name: 'Doubles practice', blurb: 'Three darts at each double: which ones go in, and whether you miss inside, outside or wide.',
+    opts: [{id:'set', label:'Doubles', values:[10,21], def:10, names:{10:'10 match doubles', 21:'All doubles and bull'}}],
+    init(s, p) { p.score = 0; },
+    hit(s, p, d) { if (d.seg === dblT(s) && d.mult === 2) p.score++; },
+    rounds: s => +s.opts.set,
+    main: (s, p) => p.score,
+    sub: s => `Aim <b>${dblT(s) === 25 ? 'Bull' : 'D' + dblT(s)}</b>`,
+    targets: s => [{seg: dblT(s), mult: 2}],
+    rank: p => p.score,
+    info: s => +s.opts.set === 21 ? 'D1 to D20 and bull' : '10 match doubles'
+  },
+  cod: {
+    drill: true, co: true, name: 'Checkout practice', blurb: 'Ten finishes with three visits each: your finishing and your doubles.',
+    opts: [{id:'max', label:'Finishes', values:[60,100,170], def:100, names:{60:'2 to 60', 100:'61 to 100', 170:'101 to 170'}}],
+    init(s, p) { p.list = pickFinishes(+s.opts.max); p.fi = 0; p.score = p.list[0]; p.vis = 0; p.fd = 0; p.res = []; p.made = 0; p.opened = true; },
+    turnStart(s, p) { p.ts = p.score; p.ok = false; },
+    hit(s, p, d) {
+      const left = p.score - val(d);
+      if (left < 0 || left === 1 || (left === 0 && d.mult !== 2)) { p.score = p.ts; return 'bust'; }
+      p.score = left;
+      if (!left) { p.ok = true; p.made++; return 'end'; }
+    },
+    turnEnd(s, p) {
+      p.vis++; p.fd += s.turn.length;
+      if (!p.ok && p.vis < 3) return;
+      p.res.push({n: p.list[p.fi], ok: p.ok, d: p.fd}); p.fi++; p.vis = 0; p.fd = 0;
+      if (p.fi >= p.list.length) { p.out = true; p.score = 0; } else p.score = p.list[p.fi];
+    },
+    main: (s, p) => p.out ? `${p.made} of ${p.list.length}` : p.score,
+    sub: (s, p) => p.out ? `<b>${p.made}</b> checkouts` : `Finish <b>${p.fi + 1}</b> of ${p.list.length} · visit ${p.vis + 1} of 3 · <b>${p.made}</b> made`,
+    targets(s, p) { if (p.out || s.done) return null; const r = checkout(p.score, 3 - s.turn.length); return r ? [{seg: r[0].seg, mult: r[0].mult}] : null; },
+    rank: p => p.made,
+    info: s => `finishes ${GAMES.cod.opts[0].names[s.opts.max] || ''}`
+  },
+  bul: {
+    drill: true, name: 'Bull practice', blurb: 'Ten visits at the bull. The bullseye scores 50, the outer bull 25.',
+    opts: [],
+    init(s, p) { p.score = 0; p.bulls = 0; },
+    hit(s, p, d) { if (d.seg === 25) { p.score += val(d); p.bulls++; } },
+    rounds: () => 10,
+    main: (s, p) => p.score,
+    sub: (s, p) => `<b>${p.bulls}</b> in the bull`,
+    targets: () => [{seg: 25, mult: 2}],
+    rank: p => p.score,
+    info: () => '10 visits'
+  }
+});
 
 /* ---------- Game controller ---------- */
 let S = null, hist = [];
@@ -674,13 +801,13 @@ const cp = () => S.players[S.cur];
 function save() { store.set('game', S); }
 function newGame(game, opts, list, meta = {}) {
   const ps = list.map(q => typeof q === 'string' ? {name: q} : q);
-  S = {id: Date.now(), game, opts, rival: meta.rival || null, leg: 1, cur: 0, round: 1, turn: [], done: false, over: false, winners: [], msg: '',
+  S = {id: Date.now(), game, opts, rival: meta.rival || null, train: meta.train || null, leg: 1, cur: 0, round: 1, turn: [], done: false, over: false, winners: [], msg: '',
     players: ps.map(q => ({name: q.name, pid: q.pid || null, bot: q.bot || 0, char: q.char, tone: q.tone, rival: q.rival || null, form: q.form || null, darts: 0, last: [], log: [], legs: 0}))};
   S.players.forEach(p => G().init(S, p));
   hist = [];
   G().turnStart?.(S, cp());
   cam.needRef = true; cam.clearNext = false;
-  save(); render(); botMaybe();
+  save(); render(); botMaybe(); announceRequire();
 }
 const over = () => setTimeout(() => document.dispatchEvent(new CustomEvent('darts:over')), 0);
 const turnTotal = () => S.turn.reduce((a, d) => a + val(d), 0);
@@ -689,6 +816,8 @@ function addDart(d, src) {
   if (!S || S.over || S.done) return;
   if (cp().bot && src !== 'bot') return;
   snap();
+  const tg = S.game !== 'cricket' && G().targets?.(S, cp())?.[0];
+  if (tg) d = {...d, aim: {seg: tg.seg, mult: tg.mult || 0}};
   S.turn.push(d); S.msg = '';
   const p = cp(), r = G().hit(S, p, d);
   if (src === 'cam') speak(spoken(d));
@@ -702,6 +831,7 @@ function addDart(d, src) {
     hypeWin(p.name, S.game === 'x01' ? co : 0, leg);
     celebrate(S.game === 'x01' ? co : 0, 'win', p.name, leg);
   } else if (r === 'bust') { S.msg = 'Bust'; closeTurn(); }
+  else if (r === 'end') { closeTurn(); caller('gl', () => speak('Game shot')); }
   else if (S.turn.length >= 3) closeTurn();
   save(); render();
 }
@@ -926,9 +1056,9 @@ function hypeWin(name, co, leg) {
 function speak(t) { say(t, 1.05, 1); }
 // like a referee: "You require 121" at the start of a turn when a checkout is on
 function announceRequire() {
-  if (!S || S.game !== 'x01' || !S.opts.dout || S.over) return;
-  const p = cp();
-  if (p.opened && checkout(p.score, 3)) caller('r' + p.score, () => say(`${p.name}, you require ${words(p.score)}`, .95, 1.05));
+  if (!S || S.over) return;
+  const p = cp(), on = S.game === 'x01' ? S.opts.dout && p.opened : G().co && !p.out;
+  if (on && checkout(p.score, 3)) caller('r' + p.score, () => say(`${p.name}, you require ${words(p.score)}`, .95, 1.05));
 }
 
 /* ---------- Voice scoring: say your darts ---------- */
@@ -1081,8 +1211,9 @@ function render() {
     const names = S.winners.map(i => S.players[i].name).join(' & ');
     b.className = 'banner'; b.hidden = false;
     b.className = 'banner gold';
-    b.innerHTML = `<span>${esc(names)} ${S.winners.length > 1 ? 'draw' : 'wins'}!</span><span><button class="btn" id="again">Play again</button></span>`;
-    $('again').onclick = () => newGame(S.game, S.opts, S.players.map(q => ({name: q.name, pid: q.pid, bot: q.bot, char: q.char, tone: q.tone, rival: q.rival})), {rival: S.rival});
+    const tr = g.drill || S.train;
+    b.innerHTML = `<span>${tr ? 'Training complete' : `${esc(names)} ${S.winners.length > 1 ? 'draw' : 'wins'}!`}</span><span><button class="btn" id="again">${tr ? 'Go again' : 'Play again'}</button></span>`;
+    $('again').onclick = () => newGame(S.game, S.opts, S.players.map(q => ({name: q.name, pid: q.pid, bot: q.bot, char: q.char, tone: q.tone, rival: q.rival})), {rival: S.rival, train: S.train});
   } else if (S.msg === 'Leg') {
     b.className = 'banner gold'; b.hidden = false;
     b.innerHTML = `<span>${esc(p.name)} takes the leg · ${S.players.map(q => q.legs || 0).join('–')}</span><span><button class="btn" id="legBtn">Next leg</button></span>`;
@@ -1116,7 +1247,8 @@ function render() {
   const tot = S.turn.reduce((a, d) => a + val(d), 0);
   $('ttotal').textContent = S.over ? '' : `${esc(p.name)} · ${tot}`;
   let hint = '', route = null, coNote = '';
-  if (S.game === 'x01' && !S.over && !S.done && S.opts.dout && p.opened && p.score <= 170) {
+  const coOn = S.game === 'x01' ? S.opts.dout && p.opened : g.co && !p.out;
+  if (coOn && !S.over && !S.done && p.score <= 170) {
     const left = 3 - S.turn.length;
     route = checkout(p.score, left);
     if (!route) {
@@ -1162,15 +1294,17 @@ function openSetup(game, solo) {
   if (!Array.isArray(setupPl)) setupPl = (store.get('names', null) || []).map(name => ({name}));
   setupPl = setupPl.filter(q => !q.pid || W?.prof?.(q.pid));
   if (solo && me) setupPl = [{pid: me.id}];
+  if (me && setupPl.length && !setupPl.some(q => q.pid)) setupPl[0] = {pid: me.id};   // your profile plays, so the match earns you XP
   if (!setupPl.length) setupPl = me ? [{pid: me.id}, {name: 'Guest'}] : [{name: 'Player 1'}, {name: 'Player 2'}];
-  $('gameList').innerHTML = Object.entries(GAMES).map(([k, g]) =>
+  if (GAMES[setupGame]?.drill) setupGame = 'x01';
+  $('gameList').innerHTML = Object.entries(GAMES).filter(([, g]) => !g.drill).map(([k, g]) =>
     `<button class="gm ${k === setupGame ? 'on' : ''}" data-g="${k}" aria-pressed="${k === setupGame}"><b>${g.name}</b><span>${esc(g.blurb)}</span></button>`).join('');
   const g = GAMES[setupGame];
   $('optList').innerHTML = g.opts.length ? g.opts.map(o => {
     const v = setupOpts[setupGame]?.[o.id] ?? o.def;
     return o.check
       ? `<label class="tog"><input type="checkbox" id="opt-${o.id}" ${v ? 'checked' : ''}> ${o.label}</label>`
-      : `<label>${o.label} <select id="opt-${o.id}">${o.values.map(x => `<option value="${x}" ${x == v ? 'selected' : ''}>${x}${o.unit ? ' ' + (x === 1 ? 'leg' : o.unit) : ''}</option>`).join('')}</select></label>`;
+      : `<label>${o.label} <select id="opt-${o.id}">${o.values.map(x => `<option value="${x}" ${x == v ? 'selected' : ''}>${o.names?.[x] ?? x + (o.unit ? ' ' + (x === 1 ? 'leg' : o.unit) : '')}</option>`).join('')}</select></label>`;
   }).join('') : '<span style="color:var(--mute)">No options for this game.</span>';
   drawPlayers();
   $('setup').hidden = false;
@@ -1567,7 +1701,7 @@ drawBoard();
 computeH();
 const hot = window.claude?.hot;
 hot?.snapshot?.(() => ({S}));
-window.__darts = {scoreAt, checkout, cam, parseCall, heard, get S() { return S; }, addDart, nextTurn, newGame, undo, save, render, drawBoard, openSetup, clip, say, botDart, skillFor, turnSkill};
+window.__darts = {R, ORDER, GAMES, scoreAt, checkout, cam, parseCall, heard, get S() { return S; }, addDart, nextTurn, newGame, undo, save, render, drawBoard, openSetup, clip, say, botDart, skillFor, turnSkill};
 function start(data) {
   S = data?.S || store.get('game', null);
   if (S && (!GAMES[S.game] || !S.players[0].log)) S = null;
