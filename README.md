@@ -1,10 +1,16 @@
 # dart-scorer
 
-A darts scoring web app that watches your dartboard through a phone or webcam camera and scores each dart automatically. You can also tap a drawn dartboard to score.
+**Oche City**: a darts career game built on a real scoring app. Your camera (or voice, or a tap on the drawn board) scores every dart, and every game earns XP for your player.
 
-Games: X01 (301/501/701, double in/out, checkout routes), Cricket, Around the Clock, Shanghai, Count-Up and Bob's 27, for up to six players.
+- **Players:** create a player on your device, pick a starter character and skin tone, and start at level 1 with a board in your garage. Several people can have their own player on the same phone.
+- **XP and levels 1–30:** points come from scoring, tons and 180s, doubles and trebles, checkouts, wins, training sessions, a first-game-of-the-day bonus and one-off milestones.
+- **Your city:** a low-poly floating island that grows as you level up: pub, practice hall, park, darts shop, clubhouse, hotel, academy, TV studio, Ferris wheel, towers and a fan zone. From level 26 the Championship Palace is built.
+- **Unlocks:** new characters, board skins, and better shirts and darts for your character at levels 10 and 20.
+- **The tour:** nine computer rivals that throw their own darts, getting tougher as you level up. The last is the World Final at the Championship Palace, first to three legs. Win it to become world champion.
 
-It is one page, `index.html`, plus the caller and crowd clips in `sounds/`, with no build step. The camera needs the page to be served over https (GitHub Pages works) or opened as a local file.
+The scorer plays X01 (301/501/701, double in/out, first to 1–5 legs, checkout routes), Cricket, Around the Clock, Shanghai, Count-Up and Bob's 27, for up to six players or computer opponents.
+
+Files: `index.html` (scorer, camera, voice and page), `world.js` (players, XP, city, characters, rivals) and `sounds/`. There's no build step. The camera needs https (GitHub Pages works) or a local file. Players are saved in the browser on the device you play on.
 
 ## Using the camera
 
