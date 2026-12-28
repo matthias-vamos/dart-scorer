@@ -4,7 +4,7 @@
 
 - **Players:** create a player on your device, pick a starter character and skin tone, and start at level 1 with a board in your garage. Several people can have their own player on the same phone.
 - **XP and levels 1–30:** points come from scoring, tons and 180s, doubles and trebles, checkouts, wins, training sessions, a first-game-of-the-day bonus and one-off milestones.
-- **Your city:** a pixel-art town you can drag around, which grows out of the forest as you level up: pub, practice hall, park, darts shop, clubhouse, hotel, academy, TV studio, Ferris wheel, towers and a fan zone, with lamps, people and traffic. From level 26 the Championship Palace is built. Characters, buildings and the walk-on stage are all pixel art.
+- **Your city:** an isometric pixel-art town on a floating island that you can drag around. It grows out of the forest as you level up: pub, practice hall, park, darts shop, clubhouse, hotel, academy, TV studio, Ferris wheel, towers and a fan zone, with lamps, people and traffic. From level 26 the Championship Palace is built. Chunky three-quarter characters, 3D-looking buildings and the walk-on stage are all pixel art, drawn in code.
 - **Unlocks:** new characters, board skins, and better shirts and darts for your character at levels 10 and 20.
 - **The tour:** nine computer rivals that throw their own darts, getting tougher as you level up. Each rival has good and bad days: Barry averages anywhere from about 40 to 56 depending on his form, which shows on his card. The last is the World Final at the Championship Palace, first to three legs, against a champion who always ends up around a 92 average but gets there differently every match. Win it to become world champion.
 
