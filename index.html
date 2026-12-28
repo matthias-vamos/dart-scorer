@@ -7,15 +7,15 @@
 <meta name="claude:search" content="A darts career game and scoring app: create a player, earn XP from real games scored by camera, voice or tapping, level up from 1 to 30 to grow a low-poly floating city, unlock characters and board skins, and beat computer rivals on a tour that ends with the World Final at the Championship Palace. Plays X01 with checkout routes, Cricket, Around the Clock, Shanghai, Count-Up and Bob&#39;s 27, with an arena caller and big-score shows. Bright blue game look with chunky buttons, like a mobile city-builder.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light;--bg:#2563b8;--bg2:#1c4f99;--card:#ffffff;--ink:#18233a;--mute:#5b6b84;--line:#dbe3ee;--soft:#eef3f9;
---red:#ff5a4e;--redd:#d23d33;--yel:#ffc93c;--yeld:#d99a12;--grn:#2fb463;--disp:"Lilita One","Arial Rounded MT Bold",system-ui,sans-serif}
+--red:#ff5a4e;--redd:#d23d33;--yel:#ffc93c;--yeld:#d99a12;--grn:#2fb463;--disp:"Plus Jakarta Sans",system-ui,-apple-system,"Segoe UI",sans-serif}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
-body{margin:0;color:var(--ink);font:600 16px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip;padding-bottom:96px;
+body{margin:0;color:var(--ink);font:500 16px/1.5 "Plus Jakarta Sans",system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip;padding-bottom:96px;
   background:var(--bg) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='208'%3E%3Cpath d='M0 0L120 0L60 104Z' fill='%232a6cc2'/%3E%3Cpath d='M120 0L240 0L180 104Z' fill='%232260b3'/%3E%3Cpath d='M60 104L180 104L120 0Z' fill='%23275fae'/%3E%3Cpath d='M0 208L60 104L120 208Z' fill='%23225cad'/%3E%3Cpath d='M120 208L180 104L240 208Z' fill='%232a69bd'/%3E%3Cpath d='M60 104L180 104L120 208Z' fill='%232563b8'/%3E%3C/svg%3E")}
-h1,h2,h3,.num{font-family:var(--disp);font-weight:400;line-height:1.05;margin:0;letter-spacing:.01em}
+h1,h2,h3,.num{font-family:var(--disp);font-weight:800;line-height:1.05;margin:0;letter-spacing:-.02em}
 button,select,input{font:inherit;color:inherit}
 button{cursor:pointer}
 :focus-visible{outline:3px solid var(--yel);outline-offset:3px}
@@ -29,7 +29,7 @@ select{min-height:46px;font-size:16px;border-radius:12px;border:2px solid var(--
 .tog{display:inline-flex;align-items:center;gap:8px;min-height:44px;cursor:pointer}
 .tog input{width:20px;height:20px;accent-color:var(--red)}
 .sg{font-family:var(--disp)}
-.hex{display:inline-grid;place-items:center;width:38px;height:42px;flex:none;background:var(--yel);color:var(--ink);font:400 20px var(--disp);clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%)}
+.hex{display:inline-grid;place-items:center;width:38px;height:42px;flex:none;background:var(--yel);color:var(--ink);font:800 20px var(--disp);clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%)}
 .hex.sm{width:30px;height:34px;font-size:15px}
 .lab{display:block;color:var(--mute);font-size:14px;font-weight:700}
 .nt{display:block;color:var(--mute);font-size:15px}
@@ -38,11 +38,11 @@ select{min-height:46px;font-size:16px;border-radius:12px;border:2px solid var(--
 
 .top{display:flex;align-items:center;gap:12px;padding:12px max(16px,3vw);color:#fff}
 .logo{width:40px;height:40px;flex:none}
-.brand{flex:1;font:400 28px var(--disp);letter-spacing:.01em;white-space:nowrap;text-shadow:0 3px 0 rgba(0,0,0,.18)}
+.brand{flex:1;font:800 28px var(--disp);letter-spacing:.01em;white-space:nowrap;text-shadow:0 3px 0 rgba(0,0,0,.18)}
 .me{display:flex;align-items:center;gap:8px;color:var(--ink);min-height:46px;padding:4px 6px 4px 4px;border:0;border-radius:999px;background:#fff;box-shadow:0 4px 0 #c3cfe0}
 .me .hd{width:38px;height:38px;border-radius:50%;background:var(--soft)}
 .me .mn{font-weight:800;max-width:110px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.lvb{display:inline-grid;place-items:center;min-width:30px;height:30px;padding:0 6px;border-radius:999px;background:var(--yel);font:400 16px var(--disp)}
+.lvb{display:inline-grid;place-items:center;min-width:30px;height:30px;padding:0 6px;border-radius:999px;background:var(--yel);font:800 16px var(--disp)}
 .view{padding:4px max(16px,3vw) 24px;max-width:1320px;margin:0 auto}
 .view[hidden],.camempty[hidden],[hidden]{display:none!important}
 .wrap{max-width:980px;margin:0 auto}
@@ -54,7 +54,14 @@ select{min-height:46px;font-size:16px;border-radius:12px;border:2px solid var(--
 .homegrid{display:grid;gap:18px;grid-template-columns:minmax(0,1fr)}
 @media(min-width:900px){.homegrid{grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);align-items:start}}
 .cityframe{border-radius:26px;overflow:hidden;background:linear-gradient(#56bdee,#cdeefb 85%);box-shadow:0 6px 0 rgba(8,30,80,.28)}
-.citysvg{display:block;width:100%;height:auto;max-height:66vh}
+.px{image-rendering:-moz-crisp-edges;image-rendering:crisp-edges;image-rendering:pixelated}
+.cityview{overflow:auto;max-height:min(66vh,560px);border-radius:inherit;cursor:grab;scrollbar-width:thin;overscroll-behavior:contain;background:#6cbf3a;touch-action:pan-x pan-y}
+.cityview.drag{cursor:grabbing}
+@media(max-width:700px){.cityview{max-height:46vh}}
+.cityframe{position:relative}
+.cityhint{position:absolute;left:12px;bottom:12px;padding:4px 10px;border-radius:999px;background:rgba(20,26,51,.72);color:#fff;font:700 12px var(--disp);pointer-events:none}
+.citypx{display:block;max-width:none;user-select:none;-webkit-user-drag:none}
+.thumb.px{object-fit:contain}
 .homeside{display:grid;gap:16px}
 .hero{display:flex;gap:14px;align-items:center}
 .heroav{flex:none;width:110px;background:linear-gradient(#e9f5fd,#fff);border-radius:18px}
@@ -69,7 +76,7 @@ select{min-height:46px;font-size:16px;border-radius:12px;border:2px solid var(--
 .plays{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:12px}
 .btn.big{min-height:62px;font-size:19px;border-radius:18px}
 .nextup,.rivalup{display:flex;gap:14px;align-items:center}
-.nextup b,.rivalup b{display:block;font:400 22px/1.15 var(--disp);margin:2px 0}
+.nextup b,.rivalup b{display:block;font:800 22px/1.15 var(--disp);margin:2px 0}
 .nxv{flex:none;width:96px;height:96px;display:grid;place-items:center;background:linear-gradient(#e2f4fd,#fff);border-radius:16px;overflow:hidden}
 .thumb{width:100%;height:100%;display:block}
 .rivalup>div:nth-child(2){flex:1}
@@ -79,25 +86,25 @@ select{min-height:46px;font-size:16px;border-radius:12px;border:2px solid var(--
 .tour{list-style:none;margin:0;padding:0;display:grid;gap:12px}
 .rv{display:flex;align-items:center;gap:14px;background:#fff;border-radius:20px;padding:14px 16px;box-shadow:0 5px 0 rgba(8,30,80,.28);flex-wrap:wrap}
 .rvt{flex:1 1 220px}
-.rvt b{display:block;font:400 22px var(--disp)}
+.rvt b{display:block;font:800 22px var(--disp)}
 .rvt span{display:block;color:var(--mute)}
 .rvt .rvm{font-size:14px;margin-top:2px}
 .rv.lock{background:#dfe7f2}
 .rv.lock .rvav{filter:grayscale(1);opacity:.6}
-.rv.beat .rvt b::after{content:"Beaten";margin-left:10px;padding:2px 10px;border-radius:999px;background:var(--grn);color:#fff;font:800 13px Nunito,sans-serif;vertical-align:middle}
+.rv.beat .rvt b::after{content:"Beaten";margin-left:10px;padding:2px 10px;border-radius:999px;background:var(--grn);color:#fff;font:800 13px var(--disp);vertical-align:middle}
 .rv.fin{background:linear-gradient(120deg,#fff6d6,#fff 60%);box-shadow:0 5px 0 var(--yeld),0 0 0 3px var(--yel) inset}
-.need{font:400 18px var(--disp);color:var(--mute);padding:8px 12px}
+.need{font:800 18px var(--disp);color:var(--mute);padding:8px 12px}
 
 /* collection */
 .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px}
 .stats div{background:#fff;border-radius:16px;padding:12px 14px;box-shadow:0 4px 0 rgba(8,30,80,.25)}
 .stats span{display:block;color:var(--mute);font-size:14px}
-.stats b{font:400 30px var(--disp)}
+.stats b{font:800 30px var(--disp)}
 .chars{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:12px}
 .chars.three{grid-template-columns:repeat(3,minmax(0,1fr))}
 .ch,.sk{display:flex;flex-direction:column;align-items:center;text-align:center;gap:2px;padding:10px 10px 14px;border-radius:18px;border:3px solid transparent;background:#fff;box-shadow:0 4px 0 rgba(8,30,80,.22)}
 .ch .av{width:100%;max-width:130px;background:linear-gradient(#e2f4fd,#fff);border-radius:14px}
-.ch b,.sk b{font:400 19px var(--disp);margin-top:6px}
+.ch b,.sk b{font:800 19px var(--disp);margin-top:6px}
 .ch span,.sk span{color:var(--mute);font-size:14px;line-height:1.3}
 .ch.on,.sk.on{border-color:var(--red)}
 .ch:disabled,.sk:disabled{background:#dfe7f2;cursor:default}
@@ -108,13 +115,17 @@ select{min-height:46px;font-size:16px;border-radius:12px;border:2px solid var(--
 .tones{display:flex;gap:10px;flex-wrap:wrap}
 .tone{width:46px;height:46px;border-radius:50%;border:4px solid #fff;box-shadow:0 3px 0 rgba(8,30,80,.25)}
 .tone.on{border-color:var(--red)}
-.builds,.achs{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px}
+.builds,.achs{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(290px,100%),1fr));gap:10px}
 .builds li,.achs li{display:flex;align-items:center;gap:10px;background:#dfe7f2;border-radius:14px;padding:10px 12px;color:var(--mute)}
 .builds li.ok,.achs li.ok{background:#fff;color:var(--ink)}
 .builds b{flex:1;font-weight:800}
-.builds li span:last-child{font-size:14px}
+.fm{display:inline-block;margin:0 8px 0 0;padding:1px 8px;border-radius:999px;background:#fff1c9;color:#8a5a00;font-weight:800;font-size:12px;vertical-align:middle}
+.bth{width:46px;height:40px;object-fit:contain;flex:none}
+.bth.off{filter:grayscale(1) brightness(1.15);opacity:.55}
+.builds li span:last-child{font-size:14px;white-space:nowrap}
+.builds b{min-width:0;line-height:1.25}
 .achs li{flex-direction:column;align-items:flex-start;gap:0}
-.achs b{font:400 19px var(--disp);color:var(--ink)}
+.achs b{font:800 19px var(--disp);color:var(--ink)}
 .achs em{font-style:normal;font-weight:800;color:var(--yeld)}
 .achs li:not(.ok) b{color:var(--mute)}
 
@@ -128,7 +139,7 @@ select{min-height:46px;font-size:16px;border-radius:12px;border:2px solid var(--
 .game{display:grid;grid-template-columns:minmax(0,1fr);gap:18px}
 @media(min-width:900px){.game{grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);align-items:start;gap:28px}.stage{position:sticky;top:12px}}
 .playbar{grid-column:1/-1;display:flex;align-items:center;gap:10px;flex-wrap:wrap;color:#fff}
-#gameInfo{flex:1 1 200px;font:400 22px var(--disp);text-shadow:0 2px 0 rgba(0,0,0,.18)}
+#gameInfo{flex:1 1 200px;font:800 22px var(--disp);text-shadow:0 2px 0 rgba(0,0,0,.18)}
 .tabs{display:flex;gap:4px;margin:0 auto 14px;padding:5px;border-radius:16px;background:rgba(0,0,0,.18);max-width:420px}
 .tabs button{flex:1;min-height:42px;border:0;background:transparent;border-radius:12px;font-weight:800;color:#e3edfb}
 .tabs button.on{background:#fff;color:var(--ink);box-shadow:0 3px 0 #c3cfe0}
@@ -137,11 +148,11 @@ select{min-height:46px;font-size:16px;border-radius:12px;border:2px solid var(--
 #board path,#board circle.seg{stroke:#c9ccd3;stroke-width:.7}
 #board.focus .seg{opacity:.3}
 #board.focus .seg.hl{opacity:1;stroke:#fff;stroke-width:2.2}
-#board text{fill:var(--num,#fff);font:400 24px var(--disp);text-anchor:middle;dominant-baseline:central;pointer-events:none}
+#board text{fill:var(--num,#fff);font:800 24px var(--disp);text-anchor:middle;dominant-baseline:central;pointer-events:none}
 #board text.hl{fill:var(--yel)}
 .mk{fill:#fff;stroke:var(--ink);stroke-width:2.5}
 .mk.last{fill:var(--yel)}
-.mkn{font:800 13px Nunito,sans-serif!important;fill:var(--ink)!important}
+.mkn{font:800 13px var(--disp)!important;fill:var(--ink)!important}
 .camview{position:relative;background:#000;border-radius:18px;overflow:hidden;min-height:120px;box-shadow:0 6px 0 rgba(8,30,80,.3)}
 .camview video{display:block;width:100%;height:auto}
 .camview canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
@@ -174,10 +185,10 @@ select{min-height:46px;font-size:16px;border-radius:12px;border:2px solid var(--
 .cr th,.cr td{padding:7px 4px;border-bottom:1px solid var(--line)}
 .cr th{font-weight:800;font-size:16px}
 .cr th.on{background:var(--yel)}
-.cr td.n{font:400 24px var(--disp);width:60px;background:var(--soft)}
+.cr td.n{font:800 24px var(--disp);width:60px;background:var(--soft)}
 .cr td.n.dead{color:#a9b4c4;text-decoration:line-through}
-.cr td.mk3{font:400 26px var(--disp)}
-.cr tr.pts td{font:400 34px var(--disp);border:0}
+.cr td.mk3{font:800 26px var(--disp)}
+.cr tr.pts td{font:800 34px var(--disp);border:0}
 .turn{margin-top:14px;background:#fff;border-radius:20px;padding:14px;box-shadow:0 5px 0 rgba(8,30,80,.28)}
 .slots{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
 .slot{border:3px dashed var(--line);border-radius:16px;min-height:78px;display:flex;flex-direction:column;align-items:center;justify-content:center;color:var(--mute)}
@@ -185,12 +196,12 @@ select{min-height:46px;font-size:16px;border-radius:12px;border:2px solid var(--
 .slot .num{font-size:34px}
 .slot small{color:var(--mute);font-size:14px;font-weight:700}
 .tline{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:12px;align-items:baseline}
-#ttotal{font:400 26px var(--disp)}
+#ttotal{font:800 26px var(--disp)}
 #hint{font-weight:800}
 .co{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin:0 0 14px;padding:10px 12px;border-radius:16px;background:#fff4cc;border:3px solid var(--yel)}
 .col{font-weight:800;font-size:15px;color:#7a5a07}
 .cor{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
-.cor b{font:400 30px/1 var(--disp);padding:8px 12px;border-radius:12px;background:#fff;border:3px solid var(--line)}
+.cor b{font:800 30px/1 var(--disp);padding:8px 12px;border-radius:12px;background:#fff;border:3px solid var(--line)}
 .cor b.nx{background:var(--red);border-color:var(--red);color:#fff}
 .cor b.dbl:not(.nx){border-color:var(--ink)}
 .cor i{font-style:normal;color:#b88a16;font-size:22px;font-weight:800}
@@ -204,15 +215,19 @@ select{min-height:46px;font-size:16px;border-radius:12px;border:2px solid var(--
 .vmsg{margin:12px 0 0;padding:10px 16px;border-radius:14px;background:#fff;border-left:6px solid var(--line)}
 .vmsg.ok{border-left-color:var(--grn)}.vmsg.warn{border-left-color:var(--red)}
 @media(prefers-reduced-motion:no-preference){.mic.on svg{animation:blink 1.2s ease-in-out infinite}@keyframes blink{50%{opacity:.35}}}
-.banner{margin-bottom:12px;padding:12px 16px;border-radius:18px;background:var(--red);color:#fff;font:400 26px var(--disp);display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;box-shadow:0 5px 0 var(--redd)}
+.banner{margin-bottom:12px;padding:12px 16px;border-radius:18px;background:var(--red);color:#fff;font:800 26px var(--disp);display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;box-shadow:0 5px 0 var(--redd)}
 .banner.soft{background:#fff;color:var(--ink);box-shadow:0 5px 0 rgba(8,30,80,.28)}
 .banner.gold{background:var(--yel);color:var(--ink);box-shadow:0 5px 0 var(--yeld)}
-.banner .btn{font:800 16px Nunito,sans-serif}
+.banner .btn{font:800 16px var(--disp)}
 
 /* sheets */
 .sheet{position:fixed;inset:0;background:rgba(12,28,62,.66);display:grid;place-items:start center;overflow:auto;padding:24px 16px 40px;z-index:10}
 .sheet .card{width:min(760px,100%)}
-.sheet .card>h2{font-size:38px;margin-bottom:14px}
+.sheet .card>h2{font-size:38px;margin-bottom:14px;padding-right:48px}
+.sheet .card{position:relative}
+.x{position:absolute;top:14px;right:14px;width:44px;height:44px;border-radius:50%;border:0;background:var(--line,#e3e8f2);color:var(--ink);font:800 18px/1 var(--body,inherit);cursor:pointer;box-shadow:0 3px 0 rgba(0,0,0,.15)}
+.x:active{transform:translateY(2px);box-shadow:none}
+#setup .foot{position:sticky;bottom:0;background:var(--card);margin:18px -18px -18px;padding:14px 18px 18px;border-top:2px solid var(--line,#e3e8f2);border-radius:0 0 22px 22px;z-index:2}
 .sheet .card h3{font-size:22px;margin:22px 0 10px}
 .sheet .lede{color:var(--mute)}
 .fld{display:grid;gap:6px;font-weight:800}
@@ -220,7 +235,7 @@ select{min-height:46px;font-size:16px;border-radius:12px;border:2px solid var(--
 .games{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(200px,40vw),1fr));gap:10px}
 @media(max-width:520px){.gm span{display:none}.gm{padding:10px 12px}}
 .gm{text-align:left;padding:12px 14px;border-radius:16px;border:3px solid var(--line);background:#fff;min-height:44px}
-.gm b{display:block;font:400 22px var(--disp)}
+.gm b{display:block;font:800 22px var(--disp)}
 .gm span{color:var(--mute);font-size:15px}
 .gm.on{border-color:var(--red);background:#fff4f3}
 .opts{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center}
@@ -235,27 +250,27 @@ select{min-height:46px;font-size:16px;border-radius:12px;border:2px solid var(--
 .plistp li{display:flex;gap:10px;align-items:center}
 .pp{flex:1;display:flex;align-items:center;gap:12px;text-align:left;padding:8px 12px;border-radius:16px;border:3px solid var(--line);background:#fff}
 .plistp li.on .pp{border-color:var(--red)}
-.pp b{display:block;font:400 20px var(--disp)}
+.pp b{display:block;font:800 20px var(--disp)}
 .pp span span{color:var(--mute);font-size:14px}
 .rw{border-top:2px solid var(--line);padding-top:14px;margin-top:14px}
 .rw:first-child{border:0;margin:0;padding:0}
 .rwh{display:flex;align-items:center;gap:14px}
 .rwh .av{width:84px;background:linear-gradient(#e2f4fd,#fff);border-radius:16px}
 .rwh h3{margin:0!important}
-.gain{font:400 34px var(--disp);color:var(--yeld)}
+.gain{font:800 34px var(--disp);color:var(--yeld)}
 .rwl{list-style:none;padding:0;margin:12px 0;display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:4px 18px}
 .rwl li{display:flex;justify-content:space-between;gap:10px;border-bottom:1px dashed var(--line);padding:3px 0}
 .rwl b{color:var(--yeld)}
 .lvup{display:flex;align-items:center;gap:12px;margin-top:14px;padding:12px 14px;border-radius:16px;background:var(--yel)}
-.lvup b{display:block;font:400 26px var(--disp)}
+.lvup b{display:block;font:800 26px var(--disp)}
 .lvup .hex{background:#fff}
 .unls{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;margin-top:10px}
 .unl{display:flex;align-items:center;gap:12px;padding:10px;border-radius:16px;background:var(--soft)}
 .uv{flex:none;width:84px;height:84px;display:grid;place-items:center;background:linear-gradient(#e2f4fd,#fff);border-radius:14px;overflow:hidden}
 .unl b{display:block;font-size:14px;color:var(--mute)}
-.unl span{font:400 20px var(--disp)}
+.unl span{font:800 20px var(--disp)}
 .champ{margin-top:14px;padding:14px;border-radius:16px;background:linear-gradient(120deg,#ffe07a,#ffc93c);display:grid}
-.champ b{font:400 30px var(--disp)}
+.champ b{font:800 30px var(--disp)}
 .walk{padding:0;overflow:hidden}
 .walk .stage{display:block;width:100%;height:auto}
 .walk>div:last-child{padding:18px}
@@ -269,11 +284,11 @@ select{min-height:46px;font-size:16px;border-radius:12px;border:2px solid var(--
 #fx .rays{position:absolute;width:260vmax;height:260vmax;left:50%;top:50%;margin:-130vmax 0 0 -130vmax;background:repeating-conic-gradient(rgba(255,255,255,.16) 0 7deg,transparent 7deg 18deg);opacity:0}
 #fx.t2 .rays,#fx.t3 .rays{opacity:1}
 #fxt{position:relative;display:grid;justify-items:center;text-align:center;padding:0 16px}
-#fxt b{font:400 clamp(120px,32vw,340px)/.9 var(--disp);color:var(--yel);-webkit-text-stroke:.05em var(--ink);paint-order:stroke fill;text-shadow:0 .06em 0 var(--ink)}
+#fxt b{font:800 clamp(120px,32vw,340px)/.9 var(--disp);color:var(--yel);-webkit-text-stroke:.05em var(--ink);paint-order:stroke fill;text-shadow:0 .06em 0 var(--ink)}
 #fx.t1 #fxt b{font-size:clamp(100px,24vw,240px)}
 #fx.win #fxt b{font-size:clamp(66px,14vw,160px);line-height:1}
-#fxt span{font:400 clamp(30px,7vw,72px)/1.05 var(--disp);color:#fff;margin-top:14px;-webkit-text-stroke:.06em var(--ink);paint-order:stroke fill}
-#fxt small{font:800 clamp(18px,3.5vw,28px) Nunito,sans-serif;color:#fff;margin-top:10px}
+#fxt span{font:800 clamp(30px,7vw,72px)/1.05 var(--disp);color:#fff;margin-top:14px;-webkit-text-stroke:.06em var(--ink);paint-order:stroke fill}
+#fxt small{font:800 clamp(18px,3.5vw,28px) var(--disp);color:#fff;margin-top:10px}
 @media(prefers-reduced-motion:no-preference){
   #fx.on #fxt b{animation:slam .6s cubic-bezier(.2,1.6,.4,1) both}
   #fx.on #fxt span{animation:slam .55s .22s cubic-bezier(.2,1.6,.4,1) both}
@@ -368,6 +383,7 @@ select{min-height:46px;font-size:16px;border-radius:12px;border:2px solid var(--
 
 <div id="setup" class="sheet" hidden>
   <div class="card" role="dialog" aria-modal="true" aria-labelledby="setupTitle">
+    <button class="x" id="setupX" aria-label="Close">✕</button>
     <h2 id="setupTitle">New game</h2>
     <div class="games" id="gameList"></div>
     <h3>Options</h3>
@@ -460,6 +476,7 @@ select{min-height:46px;font-size:16px;border-radius:12px;border:2px solid var(--
 <canvas id="pc" hidden></canvas>
 <div id="fx" aria-live="assertive"><div class="rays"></div><div id="fxt"></div></div>
 
+<script src="pixel.js"></script>
 <script src="world.js"></script>
 <script>
 {
@@ -658,7 +675,7 @@ function save() { store.set('game', S); }
 function newGame(game, opts, list, meta = {}) {
   const ps = list.map(q => typeof q === 'string' ? {name: q} : q);
   S = {id: Date.now(), game, opts, rival: meta.rival || null, leg: 1, cur: 0, round: 1, turn: [], done: false, over: false, winners: [], msg: '',
-    players: ps.map(q => ({name: q.name, pid: q.pid || null, bot: q.bot || 0, char: q.char, tone: q.tone, rival: q.rival || null, darts: 0, last: [], log: [], legs: 0}))};
+    players: ps.map(q => ({name: q.name, pid: q.pid || null, bot: q.bot || 0, char: q.char, tone: q.tone, rival: q.rival || null, form: q.form || null, darts: 0, last: [], log: [], legs: 0}))};
   S.players.forEach(p => G().init(S, p));
   hist = [];
   G().turnStart?.(S, cp());
@@ -694,7 +711,7 @@ function closeTurn() {
   G().turnEnd?.(S, p);
   p.darts += 3; p.last = S.turn.slice();
   p.log.push({d: S.turn.slice(), t: S.msg === 'Bust' ? 0 : turnTotal(), bust: S.msg === 'Bust'});
-  if (S.msg === 'Bust') speak('Bust');
+  if (S.msg === 'Bust') caller('s0', () => speak('Bust'));
   else if (['x01','countup','shanghai'].includes(S.game)) { const t = S.turn.reduce((a, d) => a + val(d), 0); hype(t); celebrate(t, 'score'); }
 }
 function nextTurn(src) {
@@ -753,8 +770,23 @@ function botAim() {
   const t = G().targets?.(S, p)?.[0] || {seg: 20};
   return {seg: t.seg, mult: t.mult || 1};
 }
+/* Rivals have form. f.day is today's average (rolled when the match starts: a good or a bad day).
+   Every turn the skill wobbles around it, so there are hot and cold spells. Each rival drifts back
+   towards today's average as the match goes on; the strict one (the World Final) pins its exact average. */
+const gauss = () => { let u = 0, v = 0; while (!u) u = Math.random(); while (!v) v = Math.random(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v); };
+const AVG = {a: 33, b: 125};   // a skill s averages about a + b*s over a 501 leg (measured in simulated legs)
+const skillFor = avg => Math.max(0, Math.min(1, (avg - AVG.a) / AVG.b));
+function turnSkill(p) {
+  const f = p.form; if (!f) return p.bot;
+  let aim = f.day;
+  const dts = p.log.reduce((a, t) => a + t.d.length, 0), pts = p.log.reduce((a, t) => a + (t.t || 0), 0);
+  if (dts >= 6) aim = f.day + (f.day - pts / dts * 3) * (f.strict ? Math.min(4, dts / 6) : Math.min(1.2, dts / 12));
+  p.mood = (p.mood || 0) * .6 + gauss() * (f.strict ? 3 : 8);   // streaks: this turn leans on the last one
+  return skillFor(aim + p.mood);
+}
 function botDart() {
-  const a = botAim(), s = cp().bot, r = Math.random(), k = ORDER.indexOf(a.seg);
+  const p0 = cp(); if (!S.turn.length) p0.tsk = turnSkill(p0);
+  const a = botAim(), s = p0.tsk ?? p0.bot, r = Math.random(), k = ORDER.indexOf(a.seg);
   const nb = () => ORDER[(k + (Math.random() < .5 ? 1 : 19)) % 20];
   if (a.seg === 25) return r < s * .6 ? {seg: 25, mult: 2} : r < s * .6 + .32 ? {seg: 25, mult: 1} : {seg: ORDER[Math.floor(Math.random() * 20)], mult: 1};
   if (a.mult === 3) return r < s ? a : r < s + (1 - s) * .62 ? {seg: a.seg, mult: 1} : r < s + (1 - s) * .95 ? {seg: nb(), mult: 1} : {seg: nb(), mult: 3};
@@ -776,31 +808,47 @@ function undo() {
   save(); render(); botMaybe();
 }
 
-/* ---------- Audio clips (caller and crowd, recorded with ElevenLabs) ---------- */
-const CLIPS = {};
-['180', 'gameshot', 'crowd'].forEach(k => { const a = new Audio(`sounds/${k}.mp3`); a.preload = 'auto'; CLIPS[k] = a; });
-let unlocked = false;
-// phones only allow sound after a tap: prime every clip on the first one
+/* ---------- Audio clips (caller and crowd, recorded with ElevenLabs) ----------
+   sounds/crowd.mp3 and sounds/c/: s0-s177 score calls (the bigger, the more excited), m1-m3 three
+   180 calls, r2-r170 "You require ...", gl/gm game shot. Played through Web Audio so phones play
+   them at any moment once the first tap has unlocked sound; plain <audio> is the fallback. */
+const ACtx = window.AudioContext || window.webkitAudioContext;
+let ac = null; const BUF = {}, TAG = {};
+const actx = () => { if (!ac && ACtx) try { ac = new ACtx(); } catch (e) {} return ac; };
+const src = k => `sounds/${k}.mp3`;
 addEventListener('pointerdown', () => {
-  if (unlocked) return; unlocked = true;
-  for (const a of Object.values(CLIPS)) {
-    a.muted = true;
-    a.play().then(() => { a.pause(); a.currentTime = 0; a.muted = false; }).catch(() => { a.muted = false; });
-  }
+  const c = actx(); if (c && c.state !== 'running') c.resume();
+  if (!TAG.crowd) { const a = TAG.crowd = new Audio(src('crowd')); a.muted = true; a.play().then(() => { a.pause(); a.muted = false; }).catch(() => { a.muted = false; }); }
 }, true);
-function clip(k, vol = 1) {
+function load(k) {
+  if (BUF[k]) return BUF[k];
+  const c = actx(); if (!c || location.protocol === 'file:') return Promise.reject();
+  return BUF[k] = fetch(src(k)).then(r => { if (!r.ok) throw r.status; return r.arrayBuffer(); })
+    .then(b => new Promise((res, rej) => c.decodeAudioData(b, res, rej)))
+    .catch(e => { delete BUF[k]; throw e; });
+}
+function viaTag(k, vol) {
   return new Promise(res => {
-    if (!$('speakOn').checked) return res(false);
-    const a = CLIPS[k];
-    let done = false;
-    const fin = ok => { if (done) return; done = true; talkEnd(); res(ok); };
-    try {
-      a.pause(); a.currentTime = 0; a.volume = vol; a.muted = false;
-      talkStart();
-      a.onended = () => fin(true); a.onerror = () => fin(false);
-      a.play().catch(() => fin(false));
-    } catch (e) { fin(false); }
+    const a = TAG[k] || (TAG[k] = new Audio(src(k)));
+    try { a.pause(); a.currentTime = 0; a.volume = vol; a.muted = false; a.onended = () => res(true); a.onerror = () => res(false); a.play().catch(() => res(false)); }
+    catch (e) { res(false); }
   });
+}
+function clip(k, vol = 1) {
+  if (!$('speakOn').checked) return Promise.resolve(false);
+  talkStart();
+  return load(k).then(buf => new Promise(res => {
+    const n = ac.createBufferSource(), g = ac.createGain();
+    g.gain.value = vol; n.buffer = buf; n.connect(g).connect(ac.destination);
+    n.onended = () => res(true); n.start();
+    setTimeout(() => res(true), buf.duration * 1000 + 400);   // a suspended context never ends
+  }), () => viaTag(k, vol)).then(ok => { talkEnd(); return ok; });
+}
+// the caller speaks one line at a time: the score, then "You require 46"
+let line = Promise.resolve();
+function caller(k, fallback) {
+  const go = () => new Promise(r => whenQuiet(r)).then(() => clip('c/' + k)).then(ok => { if (!ok) fallback?.(); });
+  return line = line.then(go, go);
 }
 // wait until the dart call has finished before the big call
 function whenQuiet(fn, waited = 0) {
@@ -867,26 +915,20 @@ function say(t, rate, pitch) {
     speechSynthesis.speak(u);
   } catch (e) {}
 }
-// caller-style score calls: the bigger the score, the more excited
+// caller-style score calls, recorded: the bigger the score, the more excited the call
 function hype(n) {
-  if (n >= 180) whenQuiet(() => clip('180').then(ok => { if (!ok) say('One hundred and eighty!', .8, 1.4); }));
-  else if (n >= 140) say(words(n) + '!', .8, 1.35);
-  else if (n >= 100) say(words(n) + '!', .88, 1.2);
-  else say(n ? words(n) : 'No score', 1, 1);
+  if (n >= 180) caller('m' + (1 + Math.floor(Math.random() * 3)), () => say('One hundred and eighty!', .8, 1.4));
+  else caller('s' + n, () => say(n ? words(n) + (n >= 100 ? '!' : '') : 'No score', n >= 140 ? .8 : n >= 100 ? .88 : 1, n >= 140 ? 1.35 : n >= 100 ? 1.2 : 1));
 }
 function hypeWin(name, co, leg) {
-  whenQuiet(() => clip('gameshot').then(ok => {
-    if (!ok) say('Game shot!', .85, 1.3);
-    if (co >= 100) say(`a ${words(co)} checkout!`, .85, 1.3);
-    say(leg ? `${name} takes the leg` : `${name} wins!`, .9, 1.15);
-  }));
+  caller(leg ? 'gl' : 'gm', () => { say('Game shot!', .85, 1.3); say(leg ? `${name} takes the leg` : `${name} wins!`, .9, 1.15); });
 }
 function speak(t) { say(t, 1.05, 1); }
-// like a referee: "Anna, you require 121" when a checkout is on
+// like a referee: "You require 121" at the start of a turn when a checkout is on
 function announceRequire() {
   if (!S || S.game !== 'x01' || !S.opts.dout || S.over) return;
   const p = cp();
-  if (p.opened && checkout(p.score, 3)) whenQuiet(() => say(`${p.name}, you require ${words(p.score)}`, .95, 1.05));
+  if (p.opened && checkout(p.score, 3)) caller('r' + p.score, () => say(`${p.name}, you require ${words(p.score)}`, .95, 1.05));
 }
 
 /* ---------- Voice scoring: say your darts ---------- */
@@ -1062,7 +1104,7 @@ function render() {
       const cls = ['pl', i === S.cur && !S.over ? 'on' : '', q.out ? 'out' : '', S.over && S.winners.includes(i) ? 'win' : ''].join(' ');
       const last = q.last.length ? ` · last <b>${q.last.map(label).join(' ')}</b>` : '';
       const lv = window.W?.levelOf?.(q), legs = S.game === 'x01' && S.opts.legs > 1 ? `<span class="legs">${q.legs || 0} ${q.legs === 1 ? 'leg' : 'legs'}</span>` : '';
-      return `<div class="${cls}"><div class="pn">${window.W?.head?.(q) || ''}<span>${esc(q.name)}</span>${lv ? `<span class="lvb" title="Level ${lv}">${lv}</span>` : q.bot ? '<span class="lvb" title="Computer">CPU</span>' : ''}</div><div class="ps num">${esc(g.main(S, q))}</div><div class="px">${legs}${g.sub(S, q)}${last}</div></div>`;
+      return `<div class="${cls}"><div class="pn">${window.W?.head?.(q) || ''}<span>${esc(q.name)}</span>${lv ? `<span class="lvb" title="Level ${lv}">${lv}</span>` : q.bot ? '<span class="lvb" title="Computer">CPU</span>' : ''}</div><div class="ps num">${esc(g.main(S, q))}</div><div class="px">${legs}${q.form ? `<span class="fm">${esc(q.form.word)}</span>` : ''}${g.sub(S, q)}${last}</div></div>`;
     }).join('');
   }
 
@@ -1131,7 +1173,6 @@ function openSetup(game, solo) {
       : `<label>${o.label} <select id="opt-${o.id}">${o.values.map(x => `<option value="${x}" ${x == v ? 'selected' : ''}>${x}${o.unit ? ' ' + (x === 1 ? 'leg' : o.unit) : ''}</option>`).join('')}</select></label>`;
   }).join('') : '<span style="color:var(--mute)">No options for this game.</span>';
   drawPlayers();
-  $('cancelSetup').hidden = !S;
   $('setup').hidden = false;
 }
 function drawPlayers() {
@@ -1162,7 +1203,11 @@ $('plist').addEventListener('click', e => {
   readNames(); setupPl.splice(+b.dataset.del, 1); drawPlayers();
 });
 $('addP').onclick = () => { readNames(); setupPl.push({name: 'Guest ' + (setupPl.length + 1)}); drawPlayers(); $('pname-' + (setupPl.length - 1))?.select(); };
-$('cancelSetup').onclick = () => { $('setup').hidden = true; };
+// leave the game menu without starting: ✕, Cancel, a tap outside the card or Esc
+function closeSetup() { $('setup').hidden = true; if (!S || S.over) window.W?.go?.('home'); }
+$('cancelSetup').onclick = $('setupX').onclick = closeSetup;
+$('setup').addEventListener('click', e => { if (e.target === $('setup')) closeSetup(); });
+addEventListener('keydown', e => { if (e.key === 'Escape' && !$('setup').hidden) closeSetup(); });
 $('startGame').onclick = () => {
   readNames();
   const W = window.W, bots = W?.BOTS || [];
@@ -1522,7 +1567,7 @@ drawBoard();
 computeH();
 const hot = window.claude?.hot;
 hot?.snapshot?.(() => ({S}));
-window.__darts = {scoreAt, checkout, cam, parseCall, heard, get S() { return S; }, addDart, nextTurn, newGame, undo, save, render, drawBoard, openSetup, clip, say};
+window.__darts = {scoreAt, checkout, cam, parseCall, heard, get S() { return S; }, addDart, nextTurn, newGame, undo, save, render, drawBoard, openSetup, clip, say, botDart, skillFor, turnSkill};
 function start(data) {
   S = data?.S || store.get('game', null);
   if (S && (!GAMES[S.game] || !S.players[0].log)) S = null;
